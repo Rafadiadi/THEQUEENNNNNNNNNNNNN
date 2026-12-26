@@ -117,6 +117,13 @@ for (let step = 2; step < 102; step++) {
 assert.ok(behindMistakes < 15, `Sacrifice level must focus up when trailing (got ${behindMistakes}/100 mistakes)`);
 console.log(`PASS: Tal opening book, sacrifice preference, and Sacrifice level verified (150 turns: miss=${miss}, bad=${bad}, ordinary=${ordinary}, avgAcc=${avgAcc.toFixed(1)}%; trailing mistakes=${behindMistakes}/100).`);
 
+// Leela's wins are looked after by another engine; the rest guard themselves.
+const { findWin } = await import('../dist/pace.js');
+const mateSeen = { search: async () => ({ bestmove: 'e1g1', cp: 100000, mate: 4, depth: 12 }) };
+const blind = { search: async () => ({ bestmove: 'h2h3', cp: 90, mate: null, depth: 8 }), guard: async () => mateSeen };
+assert.equal((await findWin(blind, midFen, { moves: ['a', 'b', 'c', 'd'] })).mate, 4, 'the guard finds the mate');
+assert.equal(new Engine('reckless').guard().name, 'reckless');
+
 // Adaptive follows the opponent: measured directly, and through our own turns.
 const sofar = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6'];
 const at = (n, best, extra = []) => [sofar.slice(0, n), { candidates: [{ move: sofar[n] || 'd2d3', cp: best, mate: null }, ...extra] }];

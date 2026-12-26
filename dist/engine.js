@@ -14,7 +14,14 @@ export function pickBySkill(candidates, skill, rng = Math.random) {
 export class Engine {
   constructor(name = 'reckless') { this.name = name; this.worker = null; this.queue = Promise.resolve(); this.ready = false; }
   // Changes the engine for all later searches. The caller waits for init().
-  use(name) { this.name = name; this.ready = false; this.queue = Promise.resolve(); }
+  use(name) { this.helper?.then(helper => { if (helper !== this) helper.worker?.terminate(); }); this.helper = null; this.name = name; this.ready = false; this.queue = Promise.resolve(); }
+  // The engine that decides whether a position is won. Leela overlooks forced
+  // mates on a processor, so Obsidian looks after its wins.
+  guard() {
+    if (this.name !== 'lc0') return this;
+    const helper = new Engine('obsidian');
+    return this.helper ??= helper.init().then(() => helper).catch(() => { this.helper = null; return this; });
+  }
   async init(onProgress) {
     this.worker?.terminate();
     this.worker = new Worker(new URL(`./vendor/${this.name}/worker.js`, import.meta.url), { type: 'module' });

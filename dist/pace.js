@@ -70,6 +70,7 @@ export function adaptiveTarget(base, rival, { cp = 0, ply = 0 } = {}) {
 export const WON = 500;
 export async function findWin(engine, fen, { initialFen, moves = [] } = {}) {
   if (moves.length < 4) return null;
+  engine = await (engine.guard?.() ?? engine);
   const deep = await engine.search(fen, { skill: 20, time: 700, depth: 20, initialFen, moves: [...moves] });
   if (!deep.bestmove || !(deep.mate > 0 || (deep.mate == null && deep.cp >= WON))) return null;
   return { uci: deep.bestmove, cp: deep.cp, mate: deep.mate, depth: deep.depth, keep: deep.mate ? Infinity : 400 };
@@ -83,6 +84,7 @@ export async function keepsWin(engine, fen, uci, win, { initialFen, moves = [] }
   board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
   if (board.isCheckmate()) return true;
   if (board.isDraw()) return false;
+  engine = await (engine.guard?.() ?? engine);
   const reply = await engine.search(board.fen(), { skill: 20, time: 500, depth: 18, initialFen: initialFen || fen, moves: [...moves, uci] });
   return -reply.cp >= win.keep;
 }
