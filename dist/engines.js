@@ -1,6 +1,7 @@
 // The engines a player can choose in Settings. Each key is also the folder in
-// vendor/ and the value stored in `pion-engine`. `mb` is the first download.
+// vendor/ (except `auto`, see auto-engine.js) and the value stored in `pion-engine`. `mb` is the first download.
 export const ENGINES = {
+  auto: { label: 'Otomatis', about: 'Berganti engine tiap langkah mengikuti lawan · unduhan 244 MB', mb: 244 },
   reckless: { label: 'Reckless', note: '0.10 dev', mb: 64 },
   stockfish: { label: 'Stockfish', note: '19', mb: 99 },
   plentychess: { label: 'PlentyChess', note: '8.0.0', mb: 45 },

@@ -15,18 +15,20 @@ const accuracyOf = (best, after) => moveAccuracy(best, after, 'w').accuracy;
 // no special care.
 export class AccuracyPace {
   constructor() { this.seen = new Map(); }
-  record(moves, result) {
+  // `base` is the pace of the engine that judged (see PACE), so entries of
+  // different engines can be averaged.
+  record(moves, result, base = PACE.target) {
     const candidates = result.candidates || [];
     if (!candidates.length) return;
     const scores = new Map(candidates.map(candidate => [candidate.move, score(candidate)]));
-    this.seen.set(moves.length, { line: moves.join(' '), scores, best: Math.max(...scores.values()), worst: Math.min(...scores.values()) });
+    this.seen.set(moves.length, { base, line: moves.join(' '), scores, best: Math.max(...scores.values()), worst: Math.min(...scores.values()) });
   }
-  average(moves) {
+  average(moves, base = PACE.target) {
     let sum = 0, count = 0;
     for (let ply = moves.length % 2; ply < moves.length; ply += 2) {
       const entry = this.seen.get(ply);
       if (!entry || entry.line !== moves.slice(0, ply).join(' ')) continue;
-      sum += accuracyOf(entry.best, entry.scores.get(moves[ply]) ?? entry.worst); count++;
+      sum += accuracyOf(entry.best, entry.scores.get(moves[ply]) ?? entry.worst) - entry.base + base; count++;
     }
     return { mean: count ? sum / count : null, count };
   }

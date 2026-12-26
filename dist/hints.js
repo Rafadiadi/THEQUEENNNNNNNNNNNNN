@@ -57,6 +57,7 @@ export class LiveCoach {
   }
 
   resetTracker() {
+    this.engine.forget?.();
     this.tracker.reset();
   }
 
@@ -76,6 +77,9 @@ export class LiveCoach {
     const engineSkill = typeof effectiveSkill === 'number' ? effectiveSkill : (profile.engineSkill ?? 5);
     this.clear();
     const requestId = this.requestId;
+    // With the automatic choice every turn may get another engine.
+    const engine = this.engine.turn?.({ fen, moves, full: effectiveSkill === 20, rival: rivalAccuracy(this.pace, moves), rng: this.rng }) ?? this.engine;
+    const paceBase = PACE[engine.scale ?? engine.name] ?? PACE.target;
     this.state = { status: 'loading', fen, skill, effectiveSkill, style, contextKey, orientation, favorBottom, weakened:sabotage };
     this.onChange();
     try {
@@ -88,13 +92,13 @@ export class LiveCoach {
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
         : { ...(adaptive ? { skill: 20, time: 900, depth: 16, multiPV: 40 } : { skill: engineSkill, time: profile.time, depth: profile.depth, multiPV }), initialFen, moves: [...moves] };
       const [result, corpus, historicalMoves] = await Promise.all([
-        this.engine.search(fen, searchOpts),
+        engine.search(fen, searchOpts),
         skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
         sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : [],
       ]);
       if (requestId !== this.requestId) return;
       // Undoing a move keeps the searches, so the opponent's level is not lost.
-      const win = adaptive ? await findWin(this.engine, fen, { initialFen, moves }) : null;
+      const win = adaptive ? await findWin(engine, fen, { initialFen, moves }) : null;
       if (requestId !== this.requestId) return;
       let adapted = null;
       let selected;
@@ -106,9 +110,9 @@ export class LiveCoach {
         if (skill === 'sacrifice') {
           // The wide first search is shallow, so every sacrifice it leaves in
           // reach gets a deeper look. Sound ones are always advised.
-          const win = await findWin(this.engine, fen, { initialFen, moves });
+          const win = await findWin(engine, fen, { initialFen, moves });
           if (requestId !== this.requestId) return;
-          const { sound, refuted } = await this.judge.review(fen, practical, { initialFen, moves });
+          const { sound, refuted } = await this.judge.review(fen, practical, { initialFen, moves, engine });
           if (requestId !== this.requestId) return;
           const played = moves.slice(0, -1).join(' ');
           if (played && moves.length <= 40 && this.remembered !== played) { this.remembered = played; this.lineMemory.remember(played); }
@@ -122,9 +126,9 @@ export class LiveCoach {
             isKnown: uci => { const { played, rare } = moveEvidence(corpus, uci); return played > 0 || rare; },
             soundSacrifices: sound,
           });
-          this.pace.record(moves, practical);
-          if (!selected.brilliant && !win?.mate) selected = easeOff(fen, practical, this.pace.average(moves), { rng: this.rng, used, keep: win?.keep, target: PACE[this.engine.name] ?? PACE.target }) || selected;
-          if (win && !await keepsWin(this.engine, fen, selected.uci, win, { initialFen, moves })) {
+          this.pace.record(moves, practical, paceBase);
+          if (!selected.brilliant && !win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, used, keep: win?.keep, target: paceBase }) || selected;
+          if (win && !await keepsWin(engine, fen, selected.uci, win, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
           }
           if (requestId !== this.requestId) return;
@@ -151,12 +155,11 @@ export class LiveCoach {
         }
         if (adaptive) {
           const rival = rivalAccuracy(this.pace, moves);
-          this.pace.record(moves, result);
-          const base = PACE[this.engine.name] ?? PACE.target;
-          const target = adaptiveTarget(base, rival, { cp: practical.cp, ply: moves.length });
-          if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > base + 1 ? 'up' : target < base - 1 ? 'down' : 'even' };
-          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves), { rng: this.rng, keep: win?.keep, target, taste: slipTaste(style, historicalMoves) }) || selected;
-          if (win && !await keepsWin(this.engine, fen, selected.uci, win, { initialFen, moves })) {
+          this.pace.record(moves, result, paceBase);
+          const target = adaptiveTarget(paceBase, rival, { cp: practical.cp, ply: moves.length });
+          if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > paceBase + 1 ? 'up' : target < paceBase - 1 ? 'down' : 'even' };
+          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, keep: win?.keep, target, taste: slipTaste(style, historicalMoves) }) || selected;
+          if (win && !await keepsWin(engine, fen, selected.uci, win, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
           }
           if (requestId !== this.requestId) return;
@@ -188,6 +191,7 @@ export class LiveCoach {
         favorBottom,
         weakened:sabotage,
         adapted,
+        engine: engine.name,
         corpus:corpus?{status:corpus.status,totals:corpus.totals,reason:corpus.reason}:null,
       };
     } catch (error) {

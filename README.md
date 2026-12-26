@@ -143,3 +143,7 @@ On start the app reads `latest.json` from the newest GitHub release and asks bef
 ## Mikhail Tal data
 
 `scripts/learn-tal.mjs` reads the PGN Mentor archive (2,431 games) and writes `dist/data/tal-games.js` (every move Tal played, 86,860 moves in 70,823 positions) and `dist/tal-taste.js` (how much each kind of move attracted him compared with the other good moves). Where a position is not in the archive, the taste guides the choice. On 501 positions from games it did not learn from, the chooser picks Tal's real move about 44% of the time; the earlier hand-written rules reached 32%.
+
+## Automatic engine
+
+`dist/auto-engine.js` adds the choice **Otomatis**. Reckless starts, reviews the game and guards won positions; Obsidian, PlentyChess, Stockfish and Leela join as they load. `pickEngine` chooses one per turn from the position, the opponent's accuracy and the engines already used. Accuracy entries are aligned with each engine's own pace (`PACE`), so the average stays the same as with one engine.

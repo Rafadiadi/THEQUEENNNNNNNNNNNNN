@@ -55,10 +55,10 @@ export function sacrificeFinder(fen) {
 // after it. Answers are kept, so advice and the later celebration agree.
 export class SacrificeJudge {
   constructor(engine) { this.engine = engine; this.answers = new Map(); }
-  confirm(fen, uci, { initialFen, moves = [] } = {}) {
+  confirm(fen, uci, { initialFen, moves = [], engine = this.engine } = {}) {
     const key = `${initialFen || fen} ${moves.join(' ')} ${uci} ${fen}`;
     if (this.answers.has(key)) return this.answers.get(key);
-    const answer = this.judge(fen, uci, { initialFen: initialFen || fen, moves });
+    const answer = this.judge(fen, uci, { initialFen: initialFen || fen, moves, engine });
     this.answers.set(key, answer);
     if (this.answers.size > 200) this.answers.delete(this.answers.keys().next().value);
     answer.catch(() => { this.answers.delete(key); this.before = null; });
@@ -78,7 +78,8 @@ export class SacrificeJudge {
     }
     return { sound, refuted };
   }
-  async judge(fen, uci, { initialFen, moves }) {
+  async judge(fen, uci, { initialFen, moves, engine }) {
+    engine = await (engine.guard?.() ?? engine);
     const sacrificed = sacrificeFinder(fen)(uci);
     if (sacrificed < 2) return false;
     const board = new Chess(fen);
@@ -86,11 +87,11 @@ export class SacrificeJudge {
     if (board.isCheckmate()) return true;
     const search = { skill: 20, time: 500, depth: 18, initialFen };
     // Several sacrifices in one position share the search of that position.
-    const key = `${initialFen} ${moves.join(' ')} ${fen}`;
-    if (this.before?.key !== key) this.before = { key, search: this.engine.search(fen, { ...search, moves: [...moves] }) };
+    const key = `${initialFen} ${moves.join(' ')} ${fen} ${engine.name}`;
+    if (this.before?.key !== key) this.before = { key, search: engine.search(fen, { ...search, moves: [...moves] }) };
     const [before, after] = await Promise.all([
       this.before.search,
-      board.isDraw() ? { cp: 0 } : this.engine.search(board.fen(), { ...search, moves: [...moves, uci] }),
+      board.isDraw() ? { cp: 0 } : engine.search(board.fen(), { ...search, moves: [...moves, uci] }),
     ]);
     return isBrilliant(sacrificed, before.cp, -after.cp);
   }

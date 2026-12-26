@@ -1,5 +1,5 @@
 import { Chess } from './vendor/chess.js';
-import { Engine } from './engine.js';
+import { PlayEngine } from './auto-engine.js';
 import { LiveCoach } from './hints.js';
 import { drawReason } from './draw-reason.js';
 import { whiteScore, moveAccuracy, quality, displayScore } from './analysis.js';
@@ -16,7 +16,7 @@ import { Settings, setupSettings } from './settings.js';
 const $ = id => document.getElementById(id);
 let savedEngine = null;
 try { savedEngine = localStorage.getItem('pion-engine'); } catch {}
-const engine = new Engine(knownEngine(savedEngine));
+const engine = new PlayEngine(knownEngine(savedEngine));
 const engineName = () => ENGINES[engine.name].label;
 const botTracker = new MistakeTracker();
 const browserStorage = (() => { try { return localStorage; } catch { return null; } })();
@@ -269,7 +269,7 @@ function renderHint() {
     if($('hintMove').textContent!==hint.move.san&&!reducedMotion)$('hintMove').animate?.([{transform:'rotateX(-90deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
     $('hintMove').textContent=hint.move.san;
     $('hintDetail').textContent=`${pieceNames[hint.move.piece]} ${hint.move.from} → ${hint.move.to}${hint.move.promotion?' · promosi '+pieceNames[hint.move.promotion]:''}`;
-    $('hintMeta').textContent=`Posisi putih ${displayScore(hint.white)} · Depth ${hint.depth}`;
+    $('hintMeta').textContent=`Posisi putih ${displayScore(hint.white)} · Depth ${hint.depth}${engine.name==='auto'?` · ${ENGINES[hint.engine].label}`:''}`;
     if(hintSkill==='adaptive'&&!hint.weakened&&hint.corpus?.status==='unavailable')$('hintMeta').textContent+=' · Data partai belum tersedia; pola posisi aktif.';
     $('hintReason').textContent=hint.reason;
     if(['nakamura','petrosian','tal'].includes(hintStyle)&&hint.phase){const phaseName={opening:'Opening',middlegame:'Middlegame',endgame:'Endgame'}[hint.phase];$('hintReason').textContent=`${phaseName}: ${hint.reason}`;}
@@ -464,7 +464,7 @@ async function playBot() {
     const sacrificeMode=botSkill==='sacrifice';
     const weakened=!sacrificeMode&&isWeakenedSide(game.turn(),orientation,{favorBottom});
     const search=weakened?weakSideSearch(profile):botSkill==='adaptive'?adaptiveSearch(profile,profile.multiPV,{fen:game.fen()}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV:profile.multiPV};
-    const [result,corpus,talMoves]=await Promise.all([engine.search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null,sacrificeMode?talHistory(game.fen()):[]]);
+    const [result,corpus,talMoves]=await Promise.all([engine.turn({fen:game.fen(),moves:positionContext().moves,full:effectiveSkill===20}).search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null,sacrificeMode?talHistory(game.fen()):[]]);
     if(token!==gameToken)return;
     if(policyRevision!==sidePolicyRevision){retryPolicy=true;return;}
     const practical=botSkill==='adaptive'&&!weakened?practicalCandidates(game.fen(),result,{...positionContext(),maxConcession:effectiveSkill===20?0:60,playForWin:false}):result;
@@ -603,6 +603,7 @@ $('confirmImport').onclick=()=>{try{const text=$('importText').value.trim();if(!
 document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='ArrowLeft'){event.preventDefault();navigate(position-1);}if(event.key==='ArrowRight'){event.preventDefault();navigate(position+1);}});
 restore();render();if(analysis)completeReview();
 if(boardView==='3d')showBoardView('3d');else renderBoardView();
+engine.onCrew=size=>{$('engineStatus').textContent=`Otomatis siap dipakai dengan ${size} engine.`;};
 let engineToken=0;
 async function startEngine() {
   // Another engine may be chosen while this one is still downloading.
@@ -612,7 +613,7 @@ async function startEngine() {
   try{
     await engine.init(percent=>{if(current())progress(percent<100?`Mengunduh ${ENGINES[name].label} ${percent}%`:`Menyiapkan ${ENGINES[name].label}…`);});
     if(!current())return;
-    notify();$('engineStatus').textContent=`${ENGINES[name].label} siap dipakai.`;
+    notify();$('engineStatus').textContent=name==='auto'?'Otomatis siap dipakai. Engine lain menyusul di latar belakang.':`${ENGINES[name].label} siap dipakai.`;
     render();if(!ended&&game.isGameOver())finishAutomatic();else playBot();
   }catch(error){if(!current())return;progress('Engine gagal dimuat');$('turnText').textContent=playMode==='manual'?status():'Muat ulang untuk mencoba kembali';notify(error.message);}
 }
@@ -629,9 +630,9 @@ function chooseEngine(name) {
   render();startEngine();
 }
 // The radios exist before the first engine starts.
-$('engineChoice').append(...Object.entries(ENGINES).map(([name,{label,note,mb}])=>{
+$('engineChoice').append(...Object.entries(ENGINES).map(([name,{label,note,mb,about}])=>{
   const row=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span'),small=document.createElement('small');
   row.className='pref';input.type='radio';input.name='engine';input.value=name;input.onchange=()=>chooseEngine(name);
-  small.textContent=`Versi ${note} · unduhan ${mb} MB`;text.append(label,small);row.append(text,input);return row;
+  small.textContent=about??`Versi ${note} · unduhan ${mb} MB`;text.append(label,small);row.append(text,input);return row;
 }));
 startEngine();
