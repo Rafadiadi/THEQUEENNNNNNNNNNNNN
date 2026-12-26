@@ -18,6 +18,10 @@ Accepted Nakamura records: 73226; own move observations: 3170624.
 Human source game IDs: 159921; valid observations: 11288275.
 Unique empirical positions: 12047233; transitions: 12354018.
 Underlying Lichess game data: CC0, https://database.lichess.org/.
+MIKHAIL TAL GAMES (tal-games.js, ../tal-taste.js)
+Source: PGN Mentor player archive, https://www.pgnmentor.com/players/Tal.zip
+Games: 2431; own moves: 86860; positions: 70823. Built by scripts/learn-tal.mjs.
+
 RARE BUT SUCCESSFUL MOVES (rare-moves.js)
 Source: lichess.org open database, standard rated games 2014-07 to 2014-10, CC0.
 Games read: 4172407; used: 4071778; repeated positions examined (first 20 moves

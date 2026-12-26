@@ -32,6 +32,38 @@ export class AccuracyPace {
   }
 }
 
+// How accurately the other side has been playing, from the same searches. In a
+// game against the bot only our own turns are searched; then a reply is judged
+// by how much the evaluation moved between two of our turns.
+export function rivalAccuracy(pace, moves) {
+  let sum = 0, weight = 0, count = 0;
+  const entryAt = ply => {
+    const entry = pace.seen.get(ply);
+    return entry && entry.line === moves.slice(0, ply).join(' ') ? entry : null;
+  };
+  for (let ply = 1 - moves.length % 2; ply < moves.length; ply += 2) {
+    const own = entryAt(ply), before = ply ? entryAt(ply - 1) : null, after = entryAt(ply + 1);
+    let accuracy;
+    if (own) accuracy = accuracyOf(own.best, own.scores.get(moves[ply]) ?? own.worst);
+    else if (before && after) accuracy = accuracyOf(-(before.scores.get(moves[ply - 1]) ?? before.worst), -after.best);
+    else continue;
+    // Recent moves count more, so the level follows a player who warms up or tires.
+    const share = 0.93 ** ((moves.length - 1 - ply) / 2);
+    sum += share * accuracy; weight += share; count++;
+  }
+  return { mean: count ? sum / weight : null, count };
+}
+
+// The Adaptive target: the normal pace, raised against accurate play and
+// lowered against loose play. It also rises after the opening while there is no
+// lead yet, so matching a weak opponent still leads to a win. The limits keep
+// the review in the eighties.
+export function adaptiveTarget(base, rival, { cp = 0, ply = 0 } = {}) {
+  const trust = Math.min(1, rival.count / 6);
+  const mirror = rival.mean == null ? 0 : trust * Math.max(-3, Math.min(5, (rival.mean - 82) * 0.5));
+  return base + mirror + (ply >= 16 && cp < 120 ? 6 : 0);
+}
+
 // A won position must stay won. The wide search behind the advice is shallow, so
 // one deeper line decides whether the position is won and how much may be given
 // away. Returns null when it is not won.
@@ -57,7 +89,7 @@ export async function keepsWin(engine, fen, uci, win, { initialFen, moves = [] }
 
 // Replaces a strong pick by a weaker one when the average runs above the
 // target. Returns null when the strong pick should stand.
-export function easeOff(fen, result, { mean, count }, { target = PACE.target, rng = Math.random, used = () => 0, keep = -Infinity } = {}) {
+export function easeOff(fen, result, { mean, count }, { target = PACE.target, rng = Math.random, used = () => 0, keep = -Infinity, taste = null } = {}) {
   if (mean == null || count < 2 || mean <= target || result.mate != null) return null;
   const candidates = (result.candidates || []).filter(candidate => candidate.mate == null || candidate.mate > 0);
   if (candidates.length < 2) return null;
@@ -73,6 +105,7 @@ export function easeOff(fen, result, { mean, count }, { target = PACE.target, rn
   const board = new Chess(fen);
   const lively = move => {
     const played = board.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] }); board.undo();
+    if (taste) return taste(played);
     return 1 + (played.captured ? 0.6 : 0) + (played.san.includes('+') ? 0.8 : 0) + ('cdef'.includes(move[2]) ? 0.3 : 0);
   };
   const weights = pool.map(candidate => lively(candidate.move) * Math.exp(-Math.abs(candidate.accuracy - wanted) / 6) / (1 + 2 * used(candidate.move)));

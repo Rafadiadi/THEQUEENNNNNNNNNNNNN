@@ -43,7 +43,7 @@ export class Engine {
       ? `position fen ${initialFen} moves ${moves.join(' ')}`
       : `position fen ${fen}`;
     const lines = skill < 20 ? Math.max(4, multiPV) : multiPV;
-    const run = () => new Promise((resolve, reject) => {
+    const run = time => new Promise((resolve, reject) => {
       if (!this.ready) return reject(new Error('Engine belum siap.'));
       const result = {cp: 0, mate: null, depth: 0, pv: '', bestmove: null, candidates: []};
       const iterations = new Map();
@@ -81,7 +81,7 @@ export class Engine {
               const pool=early||complete;
               if(pool)result.bestmove=pickBySkill(ranked(pool[1]),skill);
             }
-            if (!hasScore) reject(new Error('Engine tidak mengembalikan evaluasi. Coba analisis lagi.'));
+            if (!hasScore) reject(Object.assign(new Error('Engine tidak mengembalikan evaluasi. Coba analisis lagi.'), { early: /^[a-h][1-8]/.test(result.bestmove) }));
             else resolve(result);
           }
         }
@@ -91,6 +91,8 @@ export class Engine {
       this.worker.postMessage(positionCommand);
       this.worker.postMessage(`go depth ${depth} movetime ${time}`);
     });
-    const promise = this.queue.then(run); this.queue = promise.catch(() => {}); return promise;
+    // On a busy computer the time can run out before the first evaluation is
+    // ready; one longer try replaces the error the player would otherwise see.
+    const promise = this.queue.then(() => run(time)).catch(error => { if (error.early) return run(time * 4); throw error; }); this.queue = promise.catch(() => {}); return promise;
   }
 }

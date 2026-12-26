@@ -52,7 +52,7 @@ Both **Lawan bot** and **Rekomendasi langkah (`LiveCoach`)** support 4 base leve
 - **Menengah (Level 2)**: Fewer errors (45–190 cp loss) with longer cooldowns (2–3 turns).
 - **Menantang (Level 3)**: More consistent (30–125 cp loss, rare `bad` slips) with 3–5 turn cooldowns.
 - **Maksimal (Level 4)**: Adds zero intentional mistakes and preserves the engine's final move.
-- **Adaptif (`adaptive`)**: Dynamically switches between `0`, `5`, `12`, and `20` per position based on opening/sharpness/cooldown rhythm so play fluctuates naturally like a real human. When `Counterattacking Chess` is active, human inaccuracies also favor active/aggressive moves.
+- **Adaptif (`adaptive`)**: Recommendations measure the opponent's accuracy during the game (`rivalAccuracy` in `dist/pace.js`) and move their own target with it, in every playing style: stronger against accurate play or while there is no lead, looser against weak play, normally in the eighties. Won positions and forced mates are protected as at the Sacrifice level. The bot's Adaptif level still switches between `0`, `5`, `12`, and `20` per position.
 
 Run `node tests/humanize-check.mjs` to verify error-rate ordering across all 4 levels, evaluation loss bounds, cooldown enforcement, and real Reckless MultiPV behavior.
 
@@ -139,3 +139,7 @@ npm run build
 `TAURI_SIGNING_PRIVATE_KEY` (path of the updater key) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (empty) must be set. The key is not in this repository; without it, installed apps reject updates. The app was built with the `x86_64-pc-windows-gnullvm` toolchain, llvm-mingw and `RUSTFLAGS=-C target-feature=+crt-static`; that target needs `WebView2Loader.dll` beside the program, so the file is bundled.
 
 On start the app reads `latest.json` from the newest GitHub release and asks before it installs an update. To publish one, raise `version` in `desktop/src-tauri/tauri.conf.json`, build, and attach the installer and a `latest.json` with the contents of the `.sig` file to the release.
+
+## Mikhail Tal data
+
+`scripts/learn-tal.mjs` reads the PGN Mentor archive (2,431 games) and writes `dist/data/tal-games.js` (every move Tal played, 86,860 moves in 70,823 positions) and `dist/tal-taste.js` (how much each kind of move attracted him compared with the other good moves). Where a position is not in the archive, the taste guides the choice. On 501 positions from games it did not learn from, the chooser picks Tal's real move about 44% of the time; the earlier hand-written rules reached 32%.

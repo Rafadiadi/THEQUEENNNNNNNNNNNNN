@@ -1,11 +1,20 @@
 import { Chess } from './vendor/chess.js';
-import { TAL_OPENING_BOOK } from './tal-book.js';
+import { TASTE } from './tal-taste.js';
 import { moveEvidence } from './game-corpus.js';
 
 const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const names = { p: 'pion', n: 'kuda', b: 'gajah', r: 'benteng', q: 'menteri', k: 'raja' };
 const budgets = { 0: 260, 5: 140, 12: 75, 20: 45, sacrifice: 45 };
 const penalties = { 0: 85, 5: 48, 12: 26, 20: 18, sacrifice: 18 };
+
+let gamesPromise;
+
+// Every move Tal played in this exact position, at any point of a game.
+export async function talHistory(fen) {
+  gamesPromise ??= import('./data/tal-games.js').then(module => module.default).catch(() => ({}));
+  const entry = (await gamesPromise)[fen.split(' ').slice(0, 4).join(' ')];
+  return entry ? entry.split(' ').map(item => { const [move, count] = item.split(':'); return [move, Number(count) || 1]; }) : [];
+}
 
 const pieces = board => board.board().flat().filter(Boolean);
 const uciMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
@@ -55,9 +64,41 @@ export function classifySacrifice(boardAfter, move, enemy) {
   return null;
 }
 
+const fileOf = square => square.charCodeAt(0) - 97, rankOf = square => Number(square[1]) - 1;
+const distance = (a, b) => Math.max(Math.abs(fileOf(a) - fileOf(b)), Math.abs(rankOf(a) - rankOf(b)));
+
+// What a move does, in the terms scripts/learn-tal.mjs weighs against the moves
+// Tal really chose. `board` is the position after the move.
+export function talFeatures(board, move) {
+  const own = move.color, army = pieces(board);
+  const king = army.find(piece => piece.type === 'k' && piece.color !== own).square;
+  const officers = army.filter(piece => !['p', 'k'].includes(piece.type)).length;
+  const phase = officers <= 6 ? 'end' : 'mid';
+  const forward = (rankOf(move.to) - rankOf(move.from)) * (own === 'w' ? 1 : -1);
+  const closer = distance(move.from, king) - distance(move.to, king);
+  const features = { [`${phase}-${move.piece}`]: 1, forward: Math.sign(forward), closer: Math.sign(closer) };
+  if (move.piece !== 'p' && move.piece !== 'k') features.near = Math.max(0, 4 - distance(move.to, king));
+  if (move.piece === 'p') {
+    if (Math.abs(fileOf(move.to) - fileOf(king)) <= 2) features.storm = 1;
+    if (forward === 2) features.leap = 1;
+    if ('de'.includes(move.to[0])) features.center = 1;
+  }
+  if (move.captured) {
+    features.capture = 1;
+    if (values[move.captured] === values[move.piece]) features.trade = 1;
+    if (move.piece === 'q' && move.captured === 'q') features.queens = 1;
+  }
+  if (move.san.includes('+')) features.check = 1;
+  if (board.isAttacked(move.to, own === 'w' ? 'b' : 'w')) features.offered = 1;
+  if (move.san.startsWith('O-O')) features[move.san.startsWith('O-O-O') ? 'long' : 'short'] = 1;
+  return features;
+}
+
 /**
  * Selects moves inspired by Mikhail Tal ("The Magician from Riga"), combining:
- * - Opening book extracted from 2,431 real Mikhail Tal games (dist/tal-book.js)
+ * - `history`: what Tal played here in 2,431 real games, first move to last
+ *   (dist/data/tal-games.js, read with talHistory)
+ * - Elsewhere, the kinds of moves he preferred in those games (dist/tal-taste.js)
  * - High preference for intuitive sacrifices (piece/exchange/queen/gambit) that
  *   open lines, smash king shelter, or seize tactical initiative.
  * - Optional game data (`corpus`): a lift for surprising moves that score well
@@ -66,12 +107,11 @@ export function classifySacrifice(boardAfter, move, enemy) {
  * - Optional `variety` ({ rng, budget, spread, used }): draws among the moves
  *   instead of always taking the first, and avoids ones used in earlier games.
  */
-export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, variety = null } = {}) {
+export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, variety = null, history = [], learned = true } = {}) {
   const before = new Chess(fen);
   const color = before.turn();
   const enemy = color === 'w' ? 'b' : 'w';
-  const fenKey = fen.split(' ').slice(0, 4).join(' ');
-  const bookEntries = ply < 10 ? (TAL_OPENING_BOOK[fenKey] || []) : [];
+  const bookEntries = history;
   const bookMap = new Map(bookEntries);
   const bookTotal = bookEntries.reduce((sum, [, count]) => sum + count, 0);
 
@@ -122,7 +162,7 @@ export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, var
     const threatScore = freshThreats.reduce((sum, piece) => sum + (piece.type === 'q' ? 2.8 : piece.type === 'r' ? 1.8 : 1.0), 0);
     const hitsKingShelter = kingTargets.has(move.to) && (move.captured || check || deltaPressure > 0);
     const bookCount = bookMap.get(uci) || 0;
-    const bookBonus = bookCount > 0 ? 2.4 + (bookCount / Math.max(1, bookTotal)) * 1.4 : 0;
+    const bookBonus = bookCount > 0 ? 3 + (bookCount / Math.max(1, bookTotal)) * 5 : 0;
 
     const evidence = moveEvidence(corpus, uci);
     const dataBonus = (evidence.rare ? 2.2 : 0) + (evidence.played ? 1.2 * evidence.played / (evidence.games + 4) : 0);
@@ -133,16 +173,23 @@ export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, var
     else if (sacType === 'exchange') sacBonus = 4.2;
     else if (sacType === 'gambit') sacBonus = 2.0;
 
+    const taste = learned ? Object.entries(talFeatures(board, move)).reduce((sum, [name, amount]) => sum + amount * (TASTE[name] || 0), 0) : 0;
+    // The learned taste says what Tal liked; the attacking rules only lean on
+    // it. With these shares the pick matched his real move most often while
+    // sacrifices stay common (scripts/learn-tal.mjs prints the match).
+    const lean = learned ? 0.2 : 1, daring = learned ? 0.4 : 1;
+
     let styleScore = bookBonus
       + dataBonus
-      + sacBonus
+      + daring * sacBonus
       + (move.san.includes('#') ? 20 : 0)
-      + (check ? 3.4 : 0)
-      + (hitsKingShelter ? 2.4 : 0)
-      + deltaPressure * 1.15
-      + threatScore * 1.05
-      + deltaActivity * 0.4
-      + (move.san === 'O-O-O' ? 1.6 : move.san === 'O-O' ? 0.6 : 0);
+      + taste * 1.2
+      + lean * ((check ? 3.4 : 0)
+        + (hitsKingShelter ? 2.4 : 0)
+        + deltaPressure * 1.15
+        + threatScore * 1.05
+        + deltaActivity * 0.4
+        + (move.san === 'O-O-O' ? 1.6 : move.san === 'O-O' ? 0.6 : 0));
 
     let reason;
     if (move.san.includes('#')) {
@@ -154,7 +201,7 @@ export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, var
     } else if (sacType === 'exchange') {
       reason = 'Pengorbanan kualitas (exchange sacrifice) ala Tal untuk dominasi dinamis.';
     } else if (bookCount > 0) {
-      reason = `Pembukaan asli Mikhail Tal (dimainkan ${bookCount}× di arsip 2.431 partai).`;
+      reason = `Langkah asli Mikhail Tal di posisi ini (dimainkan ${bookCount}× dalam 2.431 partainya).`;
     } else if (evidence.rare) {
       reason = 'Langkah kejutan: jarang dipilih orang, tetapi hasilnya baik di data partai.';
     } else if (hitsKingShelter || deltaPressure > 0) {
@@ -187,6 +234,7 @@ export function chooseTal(fen, result, { skill = 20, ply = 0, corpus = null, var
     depth: selected.depth,
     reason: selected.reason,
     loss: selected.loss,
+    preference: selected.preference,
     sacrifice: selected.sacrifice,
   };
 }

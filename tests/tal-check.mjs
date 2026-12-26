@@ -3,9 +3,8 @@ import { spawn } from 'node:child_process';
 import { Chess } from '../dist/vendor/chess.js';
 import { Engine } from '../dist/engine.js';
 import { LiveCoach } from '../dist/hints.js';
-import { TAL_OPENING_BOOK } from '../dist/tal-book.js';
-import { chooseTal } from '../dist/tal.js';
-import { AccuracyPace, easeOff } from '../dist/pace.js';
+import { chooseTal, talHistory } from '../dist/tal.js';
+import { AccuracyPace, adaptiveTarget, easeOff, rivalAccuracy } from '../dist/pace.js';
 import { LEVEL_PROFILES, MistakeTracker, chooseHumanMove } from '../dist/humanize.js';
 import { moveAccuracy } from '../dist/analysis.js';
 
@@ -17,8 +16,12 @@ function createRng(seed = 1960) {
   };
 }
 
-// 1. Opening book extracted from 2,431 Mikhail Tal games.
-assert.ok(Object.keys(TAL_OPENING_BOOK).length >= 200, 'Tal opening book should contain >=200 real positions');
+// 1. Every move of 2,431 Mikhail Tal games, not only the opening.
+const book = (await import('../dist/data/tal-games.js')).default;
+assert.ok(Object.keys(book).length > 60000, 'Tal archive covers whole games');
+const klasup = new Chess(); // Klasup - Tal, Riga 1952
+for (const san of 'd4 Nf6 c4 e6 Nf3 d5 Nc3 c6 e3 Nbd7 Bd3 Bb4 a3 Ba5 O-O O-O Ne5 Nxe5 dxe5 dxc4 Bxc4 Nd7 f4 Qe7 b4 Bb6 Qb3 f6 Bxe6+ Kh8 Ne4 fxe5 Kh1 exf4 exf4 Nf6 Ng5'.split(' ')) klasup.move(san);
+assert.deepEqual(await talHistory(klasup.fen()), [['f6e4', 1]], 'move 19 of a real game is known');
 const startFen = new Chess().fen();
 const talWhite = chooseTal(startFen, {
   bestmove: 'd2d4',
@@ -29,7 +32,7 @@ const talWhite = chooseTal(startFen, {
     { move: 'e2e4', cp: 22, mate: null, depth: 12 },
     { move: 'g1f3', cp: 18, mate: null, depth: 12 },
   ],
-}, { skill: 20, ply: 0 });
+}, { skill: 20, ply: 0, history: await talHistory(startFen) });
 assert.equal(talWhite.uci, 'e2e4', 'Tal overwhelmingly favors 1.e4 as White');
 assert.match(talWhite.reason, /Mikhail Tal/);
 
@@ -43,7 +46,7 @@ const talVsE4 = chooseTal(afterE4.fen(), {
     { move: 'e7e5', cp: -20, mate: null, depth: 12 },
     { move: 'c7c5', cp: -22, mate: null, depth: 12 },
   ],
-}, { skill: 20, ply: 1 });
+}, { skill: 20, ply: 1, history: await talHistory(afterE4.fen()) });
 assert.equal(talVsE4.uci, 'c7c5', 'Tal overwhelmingly favors Sicilian 1...c5 vs 1.e4');
 
 // 2. Tactical sacrifice preference (Greek Gift Bxh7+ style / smashing king shelter).
@@ -113,6 +116,26 @@ for (let step = 2; step < 102; step++) {
 }
 assert.ok(behindMistakes < 15, `Sacrifice level must focus up when trailing (got ${behindMistakes}/100 mistakes)`);
 console.log(`PASS: Tal opening book, sacrifice preference, and Sacrifice level verified (150 turns: miss=${miss}, bad=${bad}, ordinary=${ordinary}, avgAcc=${avgAcc.toFixed(1)}%; trailing mistakes=${behindMistakes}/100).`);
+
+// Adaptive follows the opponent: measured directly, and through our own turns.
+const sofar = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6'];
+const at = (n, best, extra = []) => [sofar.slice(0, n), { candidates: [{ move: sofar[n] || 'd2d3', cp: best, mate: null }, ...extra] }];
+const good = new AccuracyPace(), loose = new AccuracyPace();
+for (const n of [0, 2, 4, 6]) { good.record(...at(n, 30)); loose.record(...at(n, 30 + n * 60)); }
+const strongRival = rivalAccuracy(good, sofar), weakRival = rivalAccuracy(loose, sofar);
+assert.equal(strongRival.count, 3);
+assert.ok(strongRival.mean > 95 && weakRival.mean < strongRival.mean - 10, 'loose replies are noticed');
+assert.ok(adaptiveTarget(75, strongRival) > 75 && adaptiveTarget(75, weakRival) < adaptiveTarget(75, strongRival));
+assert.equal(adaptiveTarget(75, { mean: null, count: 0 }), 75);
+assert.ok(adaptiveTarget(75, weakRival, { cp: 0, ply: 30 }) > adaptiveTarget(75, weakRival, { cp: 300, ply: 30 }), 'no lead yet: play stronger');
+for (const style of ['objective', 'counterattack', 'nakamura', 'petrosian', 'tal']) {
+  const mate = { bestmove: 'e1g1', cp: 100000, mate: 3, depth: 20, candidates: [{ move: 'e1g1', cp: 100000, mate: 3, depth: 20 }, { move: 'h2h3', cp: 700, mate: null, depth: 20 }] };
+  const adaptiveCoach = new LiveCoach({ search: async () => mate }, () => {}, { rng: () => 0.99 });
+  await adaptiveCoach.update(midFen, { skill: 'adaptive', style, moves: sofar });
+  assert.equal(adaptiveCoach.state.status, 'ready', adaptiveCoach.state.message);
+  assert.equal(adaptiveCoach.state.move.lan, 'e1g1', style + ' keeps a forced mate');
+}
+console.log('PASS: Adaptive measures the opponent, adjusts the target and keeps forced mates in every style.');
 
 // 4. LiveCoach integration + real Reckless WASM check.
 const coach = new LiveCoach({ search: async () => mockMid }, () => {}, { rng: () => 0.02 });

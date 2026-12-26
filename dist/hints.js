@@ -2,15 +2,15 @@ import { Chess } from './vendor/chess.js';
 import { whiteScore } from './analysis.js';
 import { chooseCounterattack } from './counterplay.js';
 import { chooseNakamura, detectPhase } from './nakamura.js';
-import { chooseTal } from './tal.js';
-import { MistakeTracker, chooseHumanMove, chooseWorstMove, getLevelProfile, parseSkill, resolveAdaptiveSkill } from './humanize.js';
+import { chooseTal, talHistory } from './tal.js';
+import { MistakeTracker, chooseHumanMove, chooseWorstMove, getLevelProfile, parseSkill } from './humanize.js';
 import { isWeakenedSide, weakSideSearch } from './side-policy.js';
-import { adaptiveSearch, practicalCandidates } from './practical-play.js';
+import { practicalCandidates } from './practical-play.js';
 import { chooseAdaptiveMove } from './adaptive-choice.js';
 import { choosePetrosian, petrosianHistory } from './petrosian.js';
 import { gameCorpus, moveEvidence } from './game-corpus.js';
 import { SacrificeJudge } from './sacrifice.js';
-import { AccuracyPace, PACE, easeOff, findWin, keepsWin } from './pace.js';
+import { AccuracyPace, PACE, adaptiveTarget, easeOff, findWin, keepsWin, rivalAccuracy } from './pace.js';
 import { LineMemory, rareCorpus } from './line-memory.js';
 
 function evidenceNote(corpus, uci) {
@@ -18,6 +18,19 @@ function evidenceNote(corpus, uci) {
   if (!played) return '';
   const share = played / games * 100;
   return ` Data partai: dimainkan ${played.toLocaleString('id-ID')} dari ${games.toLocaleString('id-ID')} kali di posisi ini (${share < 1 ? '<1' : Math.round(share)}%).`;
+}
+
+// The Adaptive level picks its strong moves with the budgets of Menantang; how
+// often it plays weaker ones is decided by the pace, not by a drawn level.
+const ADAPTIVE_BASE = 12;
+
+// Even its weaker moves should look like the player: Petrosian's stay quiet,
+// and a move the player really made in this position comes first.
+function slipTaste(style, history) {
+  const played = new Set(history.map(([move]) => move));
+  return move => (played.has(move.lan) ? 4 : 1) * (move.piece === 'k' && !move.san.startsWith('O-O') ? 0.1 : 1) * (style === 'petrosian'
+    ? 1 + (move.captured || move.san.includes('+') ? 0 : 1)
+    : 1 + (move.captured ? 0.6 : 0) + (move.san.includes('+') ? 0.8 : 0) + ('cdef'.includes(move.to[0]) ? 0.3 : 0));
 }
 
 // A request belongs to one board position. Late results must never replace
@@ -57,9 +70,8 @@ export class LiveCoach {
     const hasPlayerStyle = style === 'nakamura' || style === 'petrosian' || style === 'tal';
     const contextKey = JSON.stringify([initialFen || fen, moves, orientation, favorBottom, lastCapture]);
     if (this.state.fen === fen && this.state.skill === skill && this.state.style === style && this.state.contextKey === contextKey && ['loading', 'ready'].includes(this.state.status)) return;
-    const effectiveSkill = (skill === 'adaptive'
-        ? resolveAdaptiveSkill(fen, { ply: moves.length, tracker: this.tracker, rng: this.rng })
-        : skill);
+    const adaptive = skill === 'adaptive' && !sabotage;
+    const effectiveSkill = skill === 'adaptive' ? ADAPTIVE_BASE : skill;
     const profile = getLevelProfile(effectiveSkill);
     const engineSkill = typeof effectiveSkill === 'number' ? effectiveSkill : (profile.engineSkill ?? 5);
     this.clear();
@@ -74,18 +86,22 @@ export class LiveCoach {
           : Math.max(isDynamicStyle ? 5 : 1, profile.multiPV));
       const searchOpts = sabotage
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
-        : { ...(skill==='adaptive'?adaptiveSearch(profile,multiPV,{fen}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV}), initialFen, moves: [...moves] };
+        : { ...(adaptive ? { skill: 20, time: 900, depth: 16, multiPV: 40 } : { skill: engineSkill, time: profile.time, depth: profile.depth, multiPV }), initialFen, moves: [...moves] };
       const [result, corpus, historicalMoves] = await Promise.all([
         this.engine.search(fen, searchOpts),
         skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
-        style === 'petrosian' && !sabotage && effectiveSkill !== 20 ? petrosianHistory(board) : [],
+        sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : [],
       ]);
       if (requestId !== this.requestId) return;
+      // Undoing a move keeps the searches, so the opponent's level is not lost.
+      const win = adaptive ? await findWin(this.engine, fen, { initialFen, moves }) : null;
+      if (requestId !== this.requestId) return;
+      let adapted = null;
       let selected;
       if (sabotage) {
         selected = chooseWorstMove(fen, result);
       } else {
-        const practical = skill === 'adaptive' ? practicalCandidates(fen,result,{initialFen,moves,maxConcession:effectiveSkill===20?0:60,playForWin:true}) : result;
+        const practical = skill === 'adaptive' ? practicalCandidates(fen,result,{initialFen,moves,maxConcession:60,playForWin:true}) : result;
         const profileOptions = { skill: effectiveSkill, ply: moves.length, rng: skill === 'adaptive' ? this.rng : undefined };
         if (skill === 'sacrifice') {
           // The wide first search is shallow, so every sacrifice it leaves in
@@ -102,7 +118,7 @@ export class LiveCoach {
           const options = { ...practical, candidates: practical.candidates?.filter(candidate => candidate.move === practical.bestmove || !refuted.has(candidate.move)) };
           selected = chooseHumanMove(fen, options, {
             skill: 'sacrifice-coach', ply: moves.length, tracker: this.tracker, rng: this.rng,
-            preferredMove: chooseTal(fen, options, { skill: 'sacrifice', ply: moves.length, corpus, variety }), preferAggressive: true,
+            preferredMove: chooseTal(fen, options, { skill: 'sacrifice', ply: moves.length, corpus, variety, history: historicalMoves }), preferAggressive: true,
             isKnown: uci => { const { played, rare } = moveEvidence(corpus, uci); return played > 0 || rare; },
             soundSacrifices: sound,
           });
@@ -114,8 +130,8 @@ export class LiveCoach {
           if (requestId !== this.requestId) return;
           selected.reason += evidenceNote(corpus, selected.uci);
         } else if (style === 'tal') {
-          const talPick = chooseTal(fen, practical, { skill: effectiveSkill, ply: moves.length });
-          selected = effectiveSkill === 20
+          const talPick = chooseTal(fen, practical, { skill: effectiveSkill, ply: moves.length, history: historicalMoves, corpus: adaptive ? corpus : null });
+          selected = adaptive || effectiveSkill === 20
             ? { ...talPick, mistakeType: 'none' }
             : chooseHumanMove(fen, practical, {
               ...profileOptions, tracker: this.tracker, rng: this.rng,
@@ -125,12 +141,6 @@ export class LiveCoach {
           selected = chooseNakamura(fen, practical, { ...profileOptions, corpus });
         } else if (style === 'petrosian') {
           selected = choosePetrosian(fen, practical, { ...profileOptions, history: historicalMoves });
-          if (skill === 'adaptive' && effectiveSkill !== 20 &&
-              practical.mate == null && !practical.candidates?.some(candidate => candidate.mate > 0)) {
-            selected = chooseHumanMove(fen, practical, {
-              ...profileOptions, tracker: this.tracker, preferredMove: selected,
-            });
-          }
         } else {
           const preferredMove = isDynamicStyle ? chooseCounterattack(fen, practical, { skill: effectiveSkill }) : null;
           const choose = skill === 'adaptive' ? chooseAdaptiveMove : chooseHumanMove;
@@ -138,6 +148,19 @@ export class LiveCoach {
             ...profileOptions, tracker: this.tracker, rng: this.rng, preferredMove,
             preferAggressive: isDynamicStyle, moves, lastCapture, style, corpus,
           });
+        }
+        if (adaptive) {
+          const rival = rivalAccuracy(this.pace, moves);
+          this.pace.record(moves, result);
+          const base = PACE[this.engine.name] ?? PACE.target;
+          const target = adaptiveTarget(base, rival, { cp: practical.cp, ply: moves.length });
+          if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > base + 1 ? 'up' : target < base - 1 ? 'down' : 'even' };
+          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves), { rng: this.rng, keep: win?.keep, target, taste: slipTaste(style, historicalMoves) }) || selected;
+          if (win && !await keepsWin(this.engine, fen, selected.uci, win, { initialFen, moves })) {
+            selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
+          }
+          if (requestId !== this.requestId) return;
+          if (adapted) selected.reason += ` Lawan bermain sekitar ${adapted.rival}% akurat, ${{ up: 'jadi saran diperkuat', down: 'jadi saran dilonggarkan', even: 'jadi saran tetap seimbang' }[adapted.mood]}.`;
         }
         if(practical.practical?.avoidedRepetition&&practical.candidates.some(candidate=>candidate.move===selected.uci))selected.reason+=' Memilih kelanjutan aktif untuk menghindari pengulangan yang tidak perlu.';
         if(practical.practical?.resetMoveClock)selected.reason+=' Langkah pion atau tangkapan ini menjaga peluang menang menjelang batas 50 langkah.';
@@ -164,6 +187,7 @@ export class LiveCoach {
         orientation,
         favorBottom,
         weakened:sabotage,
+        adapted,
         corpus:corpus?{status:corpus.status,totals:corpus.totals,reason:corpus.reason}:null,
       };
     } catch (error) {

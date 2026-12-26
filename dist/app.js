@@ -9,7 +9,7 @@ import { adaptiveSearch, practicalCandidates } from './practical-play.js';
 import { chooseAdaptiveMove } from './adaptive-choice.js';
 import { gameCorpus } from './game-corpus.js';
 import { SacrificeJudge, isBrilliant, sacrificeFinder } from './sacrifice.js';
-import { chooseTal } from './tal.js';
+import { chooseTal, talHistory } from './tal.js';
 import { LineMemory } from './line-memory.js';
 import { ENGINES, knownEngine } from './engines.js';
 import { Settings, setupSettings } from './settings.js';
@@ -238,7 +238,7 @@ function renderHint() {
   const topColor=orientation==='w'?'b':'w';
   $('favorBottomNote').textContent=(favorBottom||hintStyle==='sabotage-top')?`${colorName(orientation)} di bawah: mengikuti gaya dan level pilihanmu. ${colorName(topColor)} di atas: rekomendasi dilemahkan.${!favorBottom?' Aktif melalui gaya Asimetris.':''}`:'Latihan normal: kedua warna mengikuti pengaturan gaya dan level.';
   $('hintStyleDescription').textContent=hintStyle==='counterattack'?'Dynamic counterattacking player · active defense':hintStyle==='nakamura'?'Opening fleksibel, komplikasi taktis, swindle & endgame praktis.':hintStyle==='petrosian'?'Menutup jalur serangan, menjaga raja, dan memblokade pion bebas.':hintStyle==='tal'?'Mikhail Tal (2.431 partai): opening tajam & pengorbanan intuitif demi serangan raja.':hintStyle==='sabotage-top'?'Saran menyesuaikan sudut pandang papan.':`Prioritas evaluasi posisi ${engineName()}.`;
-  if(hintSkill==='adaptive')$('hintStyleDescription').textContent+=' Adaptif memakai pola posisi dan referensi partai nyata.';
+  if(hintSkill==='adaptive')$('hintStyleDescription').textContent+=' Adaptif mengukur akurasi lawan selama partai: saran menguat saat lawan bermain bagus dan melonggar saat lawan sering salah.';
   if(hintSkill==='sacrifice')$('hintStyleDescription').textContent='Level Sacrifice: selalu mengambil pengorbanan yang sehat, tidak melepas skakmat atau keunggulan besar, akurasi rata-rata 80-an persen, langkah berganti-ganti tiap partai, dan serius saat tertinggal.';
   $('hintToggle').setAttribute('aria-pressed',String(hintsEnabled));
   $('hintToggle').textContent=hintsEnabled?'Aktif':'Nonaktif';
@@ -257,7 +257,7 @@ function renderHint() {
   else if(coach.state.status==='loading') message=`Mencari saran level ${levels[hintSkill][0]}…`;
   else if(coach.state.status==='error') {message='Saran belum tersedia. '+coach.state.message;$('retryHintBtn').hidden=false;}
   else if(hint) {
-    const levelLabel=hintSkill==='adaptive' && hint.effectiveSkill!=null ? `Adaptif (${levels[hint.effectiveSkill][0]})` : levels[hintSkill][0];
+    const levelLabel=hintSkill==='adaptive' && hint.effectiveSkill!=null ? (hint.adapted ? `Adaptif (lawan ${hint.adapted.rival}%)` : 'Adaptif') : levels[hintSkill][0];
     message=hintSkill===20?'Pilihan terkuat engine untukmu':`Saran level ${levelLabel} untukmu`;
     if(hintStyle==='counterattack')message=`Serangan balik · ${levelLabel}`;
     if(hintStyle==='petrosian')message=`Gaya Petrosian · ${levelLabel}`;
@@ -464,12 +464,12 @@ async function playBot() {
     const sacrificeMode=botSkill==='sacrifice';
     const weakened=!sacrificeMode&&isWeakenedSide(game.turn(),orientation,{favorBottom});
     const search=weakened?weakSideSearch(profile):botSkill==='adaptive'?adaptiveSearch(profile,profile.multiPV,{fen:game.fen()}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV:profile.multiPV};
-    const [result,corpus]=await Promise.all([engine.search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null]);
+    const [result,corpus,talMoves]=await Promise.all([engine.search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null,sacrificeMode?talHistory(game.fen()):[]]);
     if(token!==gameToken)return;
     if(policyRevision!==sidePolicyRevision){retryPolicy=true;return;}
     const practical=botSkill==='adaptive'&&!weakened?practicalCandidates(game.fen(),result,{...positionContext(),maxConcession:effectiveSkill===20?0:60,playForWin:false}):result;
     const choose=botSkill==='adaptive'?chooseAdaptiveMove:chooseHumanMove;
-    const preferredMove=sacrificeMode?chooseTal(game.fen(),practical,{skill:'sacrifice',ply:history().length}):null;
+    const preferredMove=sacrificeMode?chooseTal(game.fen(),practical,{skill:'sacrifice',ply:history().length,history:talMoves}):null;
     const selectedMove=weakened?chooseWorstMove(game.fen(),result):choose(game.fen(),practical,{skill:effectiveSkill,ply:history().length,...positionContext(),tracker:botTracker,corpus,preferredMove,preferAggressive:sacrificeMode});
     if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(selectedMove.uci||''))throw new Error('Engine tidak mengembalikan langkah yang valid.');
     const m=selectedMove.uci;const played=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
