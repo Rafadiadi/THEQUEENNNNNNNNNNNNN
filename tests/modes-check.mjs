@@ -1,0 +1,239 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { Chess } from '../dist/vendor/chess.js';
+
+// Exercise the actual app handlers in a DOM. Engine replies are held explicitly
+// so a reply can arrive after the user has switched to controlling both colors.
+const dom = new JSDOM(await readFile(new URL('../dist/index.html', import.meta.url), 'utf8'), { url: 'https://pion.test/' });
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+dom.window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+dom.window.HTMLAnchorElement.prototype.click = function () {};
+let exportBlob;
+URL.createObjectURL = blob => { exportBlob = blob; return 'blob:pion-test'; };
+URL.revokeObjectURL = () => {};
+localStorage.setItem('pion-hints-enabled', 'false');
+localStorage.setItem('pion-hint-level', '0');
+// These checks cover ordinary strength settings, not the weakened top side.
+localStorage.setItem('pion-favor-bottom', 'false');
+// An old saved game must now face a maximum-strength bot as well.
+localStorage.setItem('pion-session-v1', JSON.stringify({ fen: new Chess().fen(), pgn: '', human: 'w', skill: 0 }));
+const requests = [], requestedSkills = [];
+// The engine applies the level itself, so the level is read from the app's request.
+const { Engine } = await import('../dist/engine.js');
+const search = Engine.prototype.search;
+Engine.prototype.search = function (fen, options = {}) { requestedSkills.push(options.skill ?? 20); return search.call(this, fen, options); };
+globalThis.Worker = class {
+  postMessage(command) {
+    if (command === 'uci') queueMicrotask(() => this.onmessage?.({ data: 'uciok' }));
+    else if (command === 'isready') queueMicrotask(() => this.onmessage?.({ data: 'readyok' }));
+    else if (command.startsWith('setoption name MultiPV value ')) this.multiPV = Number(command.split(' ').at(-1));
+    else if (command.startsWith('position fen ')) {
+      this.positionCommand = command;
+      const [initial, played] = command.slice(13).split(' moves ');
+      const board = new Chess(initial);
+      for (const uci of played?.split(' ') || []) board.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});
+      this.fen = board.fen();
+    }
+    else if (command.startsWith('go ')) {
+      const request = {
+        fen: this.fen, positionCommand: this.positionCommand, skill: requestedSkills.shift(), multiPV: this.multiPV, command, done: false,
+        reply: uci => {
+          request.done = true;
+          this.onmessage({ data: `info depth 12 score cp 20 pv ${uci}` });
+          this.onmessage({ data: `bestmove ${uci}` });
+        },
+      };
+      requests.push(request);
+    }
+  }
+  terminate() {}
+};
+const $ = id => document.getElementById(id);
+const flush = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
+const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new dom.window.Event('change', { bubbles: true })); };
+const move = (from, to) => {
+  document.querySelector(`[data-square="${from}"]`).click();
+  document.querySelector(`[data-square="${to}"]`).click();
+};
+const start = mode => {
+  document.querySelector('.new-trigger').click();
+  change('newMode', mode); $('difficulty').value = '0'; $('color').value = 'w';
+  $('newForm').dispatchEvent(new dom.window.SubmitEvent('submit', { submitter: $('startBtn'), bubbles: true, cancelable: true }));
+  $('newDialog').close();
+};
+const saved = () => JSON.parse(localStorage.getItem('pion-session-v1'));
+const pending = () => requests.find(request => !request.done);
+
+await import('../dist/app.js');
+await flush();
+assert.equal($('botLevel').textContent, 'Maksimal');
+assert.equal($('hintLevel').value, '0');
+
+start('manual');
+await flush();
+move('e7', 'e5');
+assert.equal($('moveCount').textContent, '0 langkah', 'the other side cannot move out of turn');
+move('e2', 'e4'); move('e7', 'e5');
+await flush();
+assert.equal($('moveCount').textContent, '2 langkah');
+assert.equal(requests.length, 0, 'manual mode must not request any automatic opponent moves');
+$('undoBtn').click();
+assert.equal($('moveCount').textContent, '1 langkah', 'manual undo removes exactly one ply');
+assert.equal(saved().playMode, 'manual');
+console.log('PASS: both colors can be moved manually in legal turn order, without automatic bot moves; undo removes one move.');
+
+$('hintToggle').click();
+await flush();
+assert.equal(pending().skill, 0);
+assert.ok(pending().multiPV >= 5);
+assert.match(pending().positionCommand, / moves e2e4$/);
+pending().reply('e7e5');
+await flush();
+assert.match($('hintStatus').textContent, /hitam/);
+assert.equal($('hintArrow').hasAttribute('hidden'), false);
+assert.equal($('moveCount').textContent, '1 langkah', 'a recommendation must not make the move');
+assert.ok($('hintReason').textContent);
+change('hintStyle','objective');
+await flush();
+assert.ok(pending().multiPV >= 10);
+pending().reply('e7e5');
+await flush();
+assert.match($('hintReason').textContent,/prioritas evaluasi/);
+assert.equal(localStorage.getItem('pion-hint-style'),'objective');
+change('hintLevel','20');
+await flush();
+assert.equal(pending().multiPV,1);
+pending().reply('e7e5');
+await flush();
+change('hintLevel','0');
+await flush();
+pending().reply('e7e5');
+await flush();
+$('hintToggle').click();
+assert.equal($('hintArrow').hasAttribute('hidden'), true);
+console.log('PASS: manual mode recommends a move for the side to move at the selected recommendation level.');
+
+const beforeImportRequests = requests.length;
+$('importText').value = '7k/8/8/8/8/8/p7/7K b - - 0 1';
+$('confirmImport').click();
+move('a2', 'a1');
+assert.equal($('promotionChoices').querySelectorAll('img').length, 4);
+for (const img of $('promotionChoices').querySelectorAll('img')) assert.match(img.getAttribute('src'), /pieces\/b/);
+$('promotionChoices').querySelector('[aria-label="benteng"]').click();
+assert.equal(new Chess(saved().fen).get('a1').type, 'r');
+assert.equal(requests.length, beforeImportRequests);
+console.log('PASS: FEN import and black promotion work while controlling both colors.');
+
+start('bot');
+move('e2', 'e4');
+await flush();
+assert.equal(pending().skill, 20);
+assert.match(pending().positionCommand, / moves e2e4$/);
+assert.match(pending().command, /depth 20 movetime 1200/);
+assert.equal($('hintLevel').value, '0', 'casual recommendations must not reduce the opponent strength');
+pending().reply('e7e5');
+await flush();
+assert.equal($('moveCount').textContent, '2 langkah');
+console.log('PASS: bot always requests maximum strength even with Santai recommendations selected.');
+
+move('g1', 'f3');
+await flush();
+const previousBotReply = pending();
+change('playMode', 'manual');
+move('b8', 'c6');
+assert.equal($('moveCount').textContent, '4 langkah');
+previousBotReply.reply('d7d5');
+await flush();
+assert.equal($('moveCount').textContent, '4 langkah', 'a late bot reply must not change a manual-mode game');
+assert.equal(new Chess(saved().fen).get('c6').type, 'n');
+assert.equal(new Chess(saved().fen).get('d7').type, 'p');
+assert.equal(saved().playMode, 'manual');
+console.log('PASS: switching modes during engine search ignores the old bot reply and preserves the manually played position.');
+
+const reviewStart = requests.length;
+$('analyzeBtn').click(); $('confirmAnalyze').click();
+for (let i = 0; i < 15; i++) {
+  await flush();
+  const request = pending();
+  if (!request) break;
+  const candidate = new Chess(request.fen).moves({ verbose: true })[0];
+  request.reply(candidate.from + candidate.to + (candidate.promotion || ''));
+}
+await flush();
+assert.match($('analysisStatus').textContent, /4 langkah ditinjau/);
+assert.doesNotMatch(requests[reviewStart].positionCommand, / moves /);
+assert.match(requests.at(-1).positionCommand, / moves e2e4 e7e5 g1f3 b8c6$/);
+assert.equal($('humanAccuracyLabel').textContent, 'PUTIH');
+assert.equal($('botAccuracyLabel').textContent, 'HITAM');
+$('exportBtn').click();
+const pgn = await exportBlob.text();
+assert.match(pgn, /\[White "Putih \(Pemain\)"\]/);
+assert.match(pgn, /\[Black "Hitam \(Pemain\)"\]/);
+assert.doesNotMatch(pgn, /Reckless/);
+console.log('PASS: manual analysis reports White/Black accuracy and exported PGN labels both sides as player controlled.');
+start('manual');
+for (const [from,to] of [['g1','f3'],['g8','f6'],['f3','g1'],['f6','g8'],['g1','f3'],['g8','f6'],['f3','g1'],['f6','g8']]) move(from,to);
+assert.match($('resultTitle').textContent, /pengulangan posisi/);
+assert.match($('resultReason').textContent, /tiga kali/);
+for (let i = 0; i < 15; i++) {
+  await flush();
+  const request = pending();
+  if (!request) break;
+  const candidate = new Chess(request.fen).moves({verbose:true})[0];
+  request.reply(candidate.from + candidate.to + (candidate.promotion || ''));
+}
+await flush();
+assert.match($('analysisStatus').textContent, /8 langkah ditinjau/);
+assert.equal(saved().analysis.evaluations.at(-1).white, 0, 'post-game review must preserve the repetition draw');
+console.log('PASS: bot, coach and review receive move histories; a threefold draw is explained and scored as drawn.');
+
+document.querySelector('.new-trigger').click();
+change('newMode', 'bot');
+$('botDifficulty').value = '0';
+$('difficulty').value = '0';
+$('color').value = 'w';
+$('newForm').dispatchEvent(new dom.window.SubmitEvent('submit', { submitter: $('startBtn'), bubbles: true, cancelable: true }));
+$('newDialog').close();
+await flush();
+assert.equal($('botLevel').textContent, 'Santai');
+assert.equal($('botLevelSelect').value, '0');
+move('e2', 'e4');
+await flush();
+assert.equal(pending().skill, 0);
+assert.ok(pending().multiPV >= 10);
+assert.match(pending().command, /depth 12 movetime 350/);
+pending().reply('e7e5');
+await flush();
+assert.equal($('moveCount').textContent, '2 langkah');
+change('botLevelSelect', '20');
+assert.equal($('botLevel').textContent, 'Maksimal');
+change('botLevelSelect', 'adaptive');
+assert.equal($('botLevel').textContent, 'Adaptif');
+change('hintLevel', 'adaptive');
+assert.equal($('hintLevel').value, 'adaptive');
+console.log('PASS: bot level selector supports Santai through Maksimal and Adaptive independently.');
+
+// Drag-and-drop piece movement check (White plays d2 -> d4 by dragging).
+$('board').getBoundingClientRect = () => ({ left: 0, top: 0, right: 400, bottom: 400, width: 400, height: 400 });
+const d2Button = document.querySelector('[data-square="d2"]');
+d2Button.getBoundingClientRect = () => ({ left: 150, top: 300, right: 200, bottom: 350, width: 50, height: 50 });
+const pointerEvent = (type, clientX, clientY) => {
+  const ev = new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY, button: 0 });
+  ev.pointerId = 1;
+  return ev;
+};
+d2Button.dispatchEvent(pointerEvent('pointerdown', 175, 325));
+dom.window.dispatchEvent(pointerEvent('pointermove', 175, 225));
+assert.ok(document.querySelector('.drag-piece'), 'dragging beyond threshold shows floating piece');
+dom.window.dispatchEvent(pointerEvent('pointerup', 175, 225));
+assert.equal(document.querySelector('.drag-piece'), null, 'dropping cleans up floating piece');
+assert.equal(new Chess(saved().fen).get('d4').type, 'p', 'drag-and-drop moved d2 pawn to d4');
+await flush();
+pending().reply('d7d5');
+await flush();
+console.log('PASS: drag-and-drop moves legal pieces cleanly.');
+dom.window.close();

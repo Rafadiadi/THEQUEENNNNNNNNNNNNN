@@ -1,0 +1,125 @@
+# Pion — Chess Lab
+
+A static desktop-first chess trainer in Indonesian. Includes Reckless WebAssembly, chess.js legal move validation, a maximum-strength bot opponent, a full-control mode for both colors, automatic live move recommendations with board arrows, FEN/PGN import, PGN export, local session persistence, and post-game analysis with estimated accuracy.
+
+## Buka tanpa ChatGPT
+
+Aplikasi ini adalah web mandiri. Semua aturan catur, engine Reckless, dan analisis berjalan langsung di browser. Tidak membutuhkan akun ChatGPT, API key, database, atau backend.
+
+### Main online
+
+Buka **https://rafadiadi.github.io/THEQUEENNNNNNNNNNNNN/** setelah deployment GitHub Pages selesai. Engine dan gambar bidak disertakan dalam repositori. Font Google bersifat opsional; browser memakai font cadangan jika tidak dapat memuatnya.
+
+### Jalankan di PC sendiri
+
+Pasang Node.js 20 atau lebih baru, lalu jalankan:
+
+```sh
+git clone https://github.com/Rafadiadi/THEQUEENNNNNNNNNNNNN.git
+cd THEQUEENNNNNNNNNNNNN
+npm start
+```
+
+Buka **http://localhost:3000**. `npm start` memakai server lokal tanpa dependensi tambahan; `npm install` tidak diperlukan untuk bermain. Jangan membuka `dist/index.html` dengan `file://`, karena engine Web Worker memerlukan HTTP/HTTPS.
+
+Jika Python tersedia, alternatifnya:
+
+```sh
+python -m http.server 8000 --directory dist
+```
+
+Buka **http://localhost:8000**. Riwayat disimpan hanya di browser/origin yang sama; riwayat dari situs lama tidak otomatis pindah. Ekspor dan impor PGN untuk memindahkannya.
+
+### Development dan pengujian
+
+```sh
+npm ci
+npm test
+```
+
+### Hosting lain
+
+Unggah isi folder `dist/` ke hosting statis apa pun. Situs GitHub Pages diterbitkan otomatis oleh `.github/workflows/pages.yml` setiap ada push ke `main`. Tidak ada build step, integrasi ChatGPT, atau secret yang diperlukan oleh aplikasi. Aktifkan sekali melalui **Settings → Pages → Build and deployment → Source → GitHub Actions**. Workflow menggunakan **GitHub Actions** sebagai sumber deployment. Jika belum ada deployment berhasil, alamat Pages belum tersedia.
+
+## Play modes
+
+**Lawan bot** gives one color to the player and the other to Reckless at the selected bot level: Santai (Level 1), Menengah (Level 2), Menantang (Level 3), or Maksimal (Level 4, Skill Level 20, up to depth 20 or 1200ms). Choosing Santai recommendations never weakens a bot set to Maksimal.
+
+## 4-Level Human-like Play + Adaptive Mode (`dist/humanize.js`)
+
+Both **Lawan bot** and **Rekomendasi langkah (`LiveCoach`)** support 4 base levels plus an **Adaptif** human mode:
+- **Santai (Level 1)**: Most frequent `miss` (55–114 cp) and `bad` (115–280 cp) moves, bounded at 280 cp max loss with short cooldowns (1–2 turns).
+- **Menengah (Level 2)**: Fewer errors (45–190 cp loss) with longer cooldowns (2–3 turns).
+- **Menantang (Level 3)**: More consistent (30–125 cp loss, rare `bad` slips) with 3–5 turn cooldowns.
+- **Maksimal (Level 4)**: Adds zero intentional mistakes and preserves the engine's final move.
+- **Adaptif (`adaptive`)**: Dynamically switches between `0`, `5`, `12`, and `20` per position based on opening/sharpness/cooldown rhythm so play fluctuates naturally like a real human. When `Counterattacking Chess` is active, human inaccuracies also favor active/aggressive moves.
+
+Run `node tests/humanize-check.mjs` to verify error-rate ordering across all 4 levels, evaluation loss bounds, cooldown enforcement, and real Reckless MultiPV behavior.
+
+**Kontrol penuh** lets the player move both colors in legal turn order, with no automatic opponent moves. Suggestions follow the side to move. Undo removes one ply. The review reports White/Black accuracy and PGN exports identify both colors as player controlled. Both modes support FEN/PGN import and promotion for either color.
+
+The mode picker can change the current session without resetting the board. Switching to a bot gives the current side to move to the player. Any pending reply from the prior mode is ignored. The mode is saved with the session.
+
+`node tests/modes-check.mjs` exercises the app's DOM handlers with controlled engine replies, covering both colors, undo, black promotion, maximum bot strength with casual hints, a late bot reply after switching mode, analysis labels, and PGN export. It is a DOM integration check, not a visual browser test.
+
+### Sacrifice recommendations and game data
+
+Recommendations use the `sacrifice-coach` profile and aim for an average accuracy in the eighties (`dist/pace.js`). The coach grades the moves really played with its own searches; when the average runs above the target it recommends a weaker move, names it as deliberate and shows the engine's move. It never does so when the result would leave the player clearly worse. A deeper search looks for wins first: a forced mate it finds is always played, and with an advantage of five pawns or more the advised move is searched again and must keep at least four. Smaller advantages may be given back. Sacrifices within 100 centipawns of the best move get two deeper searches (`SacrificeJudge` in `dist/sacrifice.js`, up to three candidates per position); a confirmed one is always advised. The same judge checks real sacrifices played by either side and triggers the Brilliant animation. The Sacrifice bot keeps its own blunder-prone profile.
+
+Sacrifice recommendations also read the game corpus (12 million position observations) and `rare-moves.js` (from 4 million games). A rarely chosen move that scores well gets a lift, a commonly played one a smaller lift; both rank below Tal's own book and only reorder moves within the evaluation budget. The coach draws at random among those moves, better ones more often: up to 90 centipawns below the best in equal or better positions, 25 when behind. Lines played in the first 40 plies of earlier games are remembered in the browser (`pion-sacrifice-lines`) and become less likely. The ordinary, slightly inaccurate choices prefer moves found in real games. The explanation shows how often the move was played. Few positions after the opening occur in the data, so later moves rest on the engine and Tal's style. The Sacrifice bot does not use this data. Every sacrifice within reach is checked with two deeper searches (`SacrificeJudge` in `dist/sacrifice.js`) and always advised when it holds. The same check runs after each move by either side and starts the Brilliant animation (`celebrate` in `dist/board3d.js`).
+
+### Tak terduga (`dist/wild-bot.js`)
+
+The bot blunders often, at irregular intervals and in changing moods (reckless, sloppy, quirky, quiet, focused). It concentrates when losing, so it can still win. Openings are drawn from the bundled theory lines and real-game positions, avoiding lines it already used. `dist/data/rare-moves.js` adds 98,643 anomalous moves in 50,884 positions, extracted from 4.2 million Lichess games: rarely played, yet scoring as well as the usual choice. It adapts: mistakes become rarer as the game goes on, against an accurate opponent, and after games it lost or drew; wins relax it, so it stays beatable. This memory stays in the browser (`pion-wild-bot`, `pion-wild-coach`). It looks for sacrifices (`dist/sacrifice.js`): sound ones are usually played, speculative ones sometimes, and it errs less right afterwards. The review marks sound sacrifices by either side as "Brilliant !!"; this is the app's own rule, not Chess.com's. In won endings it searches deeper and limits slips to ones that keep the win. As a bot level it ignores "Utamakan warna di bawah" because it sets its own strength. As a recommendation level it ignores the playing style, and the explanation marks every deliberate mistake and names the engine's move.
+
+`node tests/wild-check.mjs` checks the behaviour; `node tests/wild-arena.mjs [games] [opponentSkill]` plays real games against reduced-strength Reckless.
+
+## Live recommendations
+
+Suggestions are enabled by default and refresh at the beginning of the player's turn, including after each bot reply, after undo, and after loading a position or saved game. The coach has its own Santai (Skill Level 0), Menengah (5), Menantang (12), and Maksimal (20) selector, independently of the maximum-strength bot opponent. Santai uses 350ms/depth 12; Maksimal uses 1200ms/depth 20. Both the selected level and the enabled preference persist in this browser. Reckless has no strength setting, so lower levels choose from its shallow candidates with a random handicap (`pickBySkill` in `dist/engine.js`); they are not a trained human imitation model. The panel shows SAN, source/destination squares, evaluation from White's perspective, and actual reached depth. Its arrow follows board orientation. A toggle saves the user's preference; selecting a suggestion only highlights the piece and never plays the move. Advice is hidden while viewing history, during the bot's turn, and after the session ends. Results from superseded positions or strength selections are ignored.
+
+Run `node tests/hints-check.mjs` for live coaching and stale-result regression checks, including an actual Reckless bot-reply-to-recommendation flow. Post-game accuracy should be interpreted as assisted practice when suggestions were used.
+
+## Counterattacking Chess
+
+The default recommendation style is Counterattacking Chess: dynamic play, active defense, initiative and counterplay. Additional styles include **Nakamura (`nakamura`)** (flexible anti-theory openings, middlegame tactical complications and swindle resilience when trailing, and active practical endgames), **Objective Reckless (`objective`)**, and **Asimetris (`sabotage-top`)** for local two-player pranks. The style is saved in the browser and applies to the player's recommendations in both play modes; post-game evaluation stays objective at maximum strength.
+
+Counterattacking recommendations request up to five Reckless MultiPV candidates. Candidates are compared from the same completed depth. Legal moves receive style preferences for checking, capturing an attacker, creating threats against valuable pieces, increasing king pressure, and activating pieces toward the center and enemy half. The UI explains the selected move's main preference.
+
+Style concessions are bounded relative to the strongest evaluated candidate: 35 centipawns at Maksimal, 60 at Menantang, 110 at Menengah, and 220 at Santai. Known winning mating lines take priority; in a known forced loss the selection preserves the longest reported mate distance. Lower levels retain reduced engine skill and wider concessions. This is a transparent candidate-selection heuristic over Reckless evaluations, not a separately trained human-style engine or a guarantee that every position permits a sound attack.
+
+`node tests/counterplay-check.mjs` covers candidate selection for both colors, legal responses to check, evaluation limits, mating outcomes, style changes, MultiPV parsing and a real Reckless tactical position.
+
+## Draws and engine context
+
+All bot, coach and review searches reconstruct the position from its initial FEN and complete UCI move history. Sending only the final FEN loses repetition information. Review evaluation also retains repetition history and scores the terminal drawn position as 0. A recommendation cache includes history as well as FEN and skill.
+
+The result explains whether a draw is caused by threefold repetition, stalemate, insufficient material, or fifty moves without pawn moves/captures. This training app automatically ends the game at the threefold or fifty-move threshold. Strength settings affect move selection; they do not guarantee a win, loss, or draw.
+
+`node tests/draws-check.mjs` checks the rules and explanations. The coach and DOM integration checks cover UCI move histories, cache refresh on changed history, and the final evaluation of a repetition draw.
+
+## Analysis
+
+Analysis evaluates every position, including the initial and final position, at full engine strength, up to depth 14 or 700ms each. Scores are normalized to White. For each move, logistic win-probability loss is mapped to a clamped 0–100 move accuracy, then averaged by player. This is a training estimate, not an official Chess.com or Chessvision accuracy. The opponent and post-game review both use full engine strength. Scores and engine depth are based on actual engine output.
+
+## Licensing and corresponding source
+
+Reckless 0.10.0-dev, AGPLv3: https://github.com/codedeliveryservice/Reckless/tree/8d7d1dd88eef69182b16fc10cfda0fc1daabac75 . `dist/vendor/reckless/reckless-source.tar.gz` holds the exact modified source. The change adds a combined depth and time limit (`go_depth_time`). Single-threaded build, so no cross-origin isolation headers are needed:
+
+```
+RUSTFLAGS="-C target-feature=+simd128,+bulk-memory" cargo build --lib --target wasm32-unknown-unknown --release --no-default-features
+wasm-bindgen target/wasm32-unknown-unknown/release/reckless.wasm --target web --out-dir pkg
+wasm-opt -O3 pkg/reckless_bg.wasm -o reckless-8d7d1dd.wasm   # plus --enable-* for the features used
+```
+
+Obsidian, GPLv3: https://github.com/gab8192/Obsidian/tree/720614a61ed6201037516d555f0bd2f7e5aeae3c . `dist/vendor/obsidian/obsidian-source.tar.gz` holds the exact modified source and `build-wasm.sh` (emscripten, single-threaded). Its network is `net89perm.bin` from gab8192/Obsidian-nets. The buttons beside the app name switch engines; the choice is stored in `pion-engine`.
+
+The application source is licensed GPLv3, see LICENSE.
+
+chess.js v1.4.0, BSD-2-Clause: https://github.com/jhlywa/chess.js/tree/v1.4.0 . Piece graphics: Cburnett by Colin M. L. Burnett, CC BY-SA 3.0, distributed by lichess-org/lila. Upstream licenses are provided with the app. Fonts (Bricolage Grotesque, Atkinson Hyperlegible Next) are self-hosted under the OFL.
+
+Photo/screenshot board recognition is not included in this version.
+
+## Papan 3D
+
+`dist/board3d.js` menggambar papan WebGL dengan three.js 0.188 (`dist/vendor/three.min.js`, dibundel dengan esbuild hanya untuk kelas yang dipakai). Bentuk bidak dibuat lewat kode, tanpa file model. Papan 2D tetap menjadi sumber interaksi keyboard dan pembaca layar, serta dipakai otomatis jika WebGL tidak tersedia. Pilihan tampilan disimpan di `pion-board-view`.

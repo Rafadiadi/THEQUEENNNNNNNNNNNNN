@@ -1,0 +1,2 @@
+# Keep every file byte for byte: engines and game data are checked by size and hash.
+* -text

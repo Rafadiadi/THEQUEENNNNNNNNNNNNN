@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "chess.js": "1.4.0"
+  },
+  "name": "pion-chess-lab",
+  "private": true,
+  "description": "Desktop chess trainer with Reckless and Obsidian",
+  "scripts": {
+    "test": "node tests/engine-check.mjs && node tests/engine-check.mjs obsidian && node tests/hints-check.mjs && node tests/draws-check.mjs && node tests/counterplay-check.mjs && node tests/nakamura-check.mjs && node tests/tal-check.mjs && node tests/humanize-check.mjs && node tests/wild-check.mjs && node tests/modes-check.mjs && node tests/board3d-check.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

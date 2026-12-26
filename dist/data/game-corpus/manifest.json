@@ -1,0 +1,3005 @@
+{
+  "format": 1,
+  "version": "c3e00e9ed971670d",
+  "key": "legal-en-passant FEN first four fields",
+  "partition": "crc32-ascii-low-byte-hex",
+  "columns": [
+    "uci",
+    "nakamura",
+    "humanUnder1400",
+    "human1400to1799",
+    "human1800plus"
+  ],
+  "sources": [
+    {
+      "id": "nakamura",
+      "url": "https://pgnmentor.com/players/Nakamura.zip",
+      "page": "https://pgnmentor.com/files.html",
+      "filename": "Nakamura-combined.pgn",
+      "bytes": 221995916,
+      "sha256": "61a95176d692884cae9a3be4592574f4f77391faaa072b1848c6e36f17a19ca3",
+      "scope": "Complete downloaded PGN Mentor file plus all successfully collected standard-chess monthly archives of Chess.com Hikaru; only his own moves counted.",
+      "additionalPage": "https://www.chess.com/member/Hikaru",
+      "collectionManifestSha256": "7e6665803df5c71a07a48b42a5f3e12934cd8f3759e7baf74c06c56cd8577dde",
+      "onlineCollection": {
+        "account": "https://www.chess.com/member/Hikaru",
+        "profileEndpoint": "https://api.chess.com/pub/player/hikaru",
+        "archivesEndpoint": "https://api.chess.com/pub/player/hikaru/games/archives",
+        "stats": {
+          "monthsListed": 155,
+          "monthsDownloaded": 155,
+          "listedGameRecords": 71780,
+          "standardGameRecords": 69405,
+          "variantRecordsSkipped": 2375,
+          "duplicatesSkipped": 0,
+          "accountMismatchSkipped": 0,
+          "missingPgnSkipped": 0
+        },
+        "months": [
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/01",
+            "snapshot": "raw/hikaru-months/2014-01.json.gz",
+            "sha256": "c52d380c4969a5f7281b7b3388d4c6936aa550a13b776fca1c39ac97c960b163",
+            "bytes": 138846,
+            "records": 44
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/02",
+            "snapshot": "raw/hikaru-months/2014-02.json.gz",
+            "sha256": "98850b937b7806ce3180edbd9a440c67d650fb9af8e60c654f387cfec98cab07",
+            "bytes": 182181,
+            "records": 54
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/03",
+            "snapshot": "raw/hikaru-months/2014-03.json.gz",
+            "sha256": "3cedbd136ba147c391f1717451054f6042cc10da5210c6dd532f71e6575ae3ff",
+            "bytes": 556756,
+            "records": 162
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/04",
+            "snapshot": "raw/hikaru-months/2014-04.json.gz",
+            "sha256": "63a523ccbbf101fb2832054d1fbed3a46bd4e7ff172b1ffeea22e248aaa23282",
+            "bytes": 47878,
+            "records": 23
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/05",
+            "snapshot": "raw/hikaru-months/2014-05.json.gz",
+            "sha256": "e2c0d68f796ee54f1d90def8b6dfaf843839d57f78ab32cd2c54642e5cd203dd",
+            "bytes": 1796223,
+            "records": 494
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/06",
+            "snapshot": "raw/hikaru-months/2014-06.json.gz",
+            "sha256": "b20acd72732dfad8d375273877692681a65436a0863e7354c5dad1c39def5240",
+            "bytes": 69696,
+            "records": 16
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/07",
+            "snapshot": "raw/hikaru-months/2014-07.json.gz",
+            "sha256": "5a2ba20f825091df5d981458474f090b3ee4d1f41b03a221c0ec6a6cd981bb84",
+            "bytes": 16249,
+            "records": 5
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/08",
+            "snapshot": "raw/hikaru-months/2014-08.json.gz",
+            "sha256": "2b6e9a702ed8f2c1c744d1c0c2b567385608d0df37b5f69adfb767657a72d82b",
+            "bytes": 964603,
+            "records": 253
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/09",
+            "snapshot": "raw/hikaru-months/2014-09.json.gz",
+            "sha256": "43747133aa13b88ac746df5bf1c2e4f18f4dc4186620adebd913e082935d192e",
+            "bytes": 1036848,
+            "records": 287
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/10",
+            "snapshot": "raw/hikaru-months/2014-10.json.gz",
+            "sha256": "1d86ee36d8846c43d8ba3e9f37e0fc5feb564ff7b1f774c0ca2cde42f0e0ce5b",
+            "bytes": 37491,
+            "records": 10
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/11",
+            "snapshot": "raw/hikaru-months/2014-11.json.gz",
+            "sha256": "dc22c1682903152aecc473d9eb9824114e5b628ecde5eec9bd3c096903ce9706",
+            "bytes": 978865,
+            "records": 270
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2014/12",
+            "snapshot": "raw/hikaru-months/2014-12.json.gz",
+            "sha256": "9a06663a118567749a4d0bfce7eccae5736924478bb3bc3ffab90a3f6a188700",
+            "bytes": 579868,
+            "records": 161
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/01",
+            "snapshot": "raw/hikaru-months/2015-01.json.gz",
+            "sha256": "d423ea71618d467d9a467dcf10192dad45ab3c371e44b04193860544f4e94017",
+            "bytes": 922609,
+            "records": 261
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/02",
+            "snapshot": "raw/hikaru-months/2015-02.json.gz",
+            "sha256": "f8ba51799c1ba8e410cb635fa95760c109a19274e2d9736f6838b3058553d0ca",
+            "bytes": 434360,
+            "records": 112
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/03",
+            "snapshot": "raw/hikaru-months/2015-03.json.gz",
+            "sha256": "0890d48d20e0ec50512d00c734432f52553a3d034ba75c8c9ef09f6a98476b27",
+            "bytes": 282520,
+            "records": 83
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/04",
+            "snapshot": "raw/hikaru-months/2015-04.json.gz",
+            "sha256": "514df636b85c5ece9fc2ebee0ab8ab8d86d758f0fb65a4f00134e5c402203f90",
+            "bytes": 216075,
+            "records": 61
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/05",
+            "snapshot": "raw/hikaru-months/2015-05.json.gz",
+            "sha256": "496b9b0763a8186c5b5e6e37f82520e106aa8c8dd0af7952d67bddffabf1bc3b",
+            "bytes": 60018,
+            "records": 15
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/06",
+            "snapshot": "raw/hikaru-months/2015-06.json.gz",
+            "sha256": "86c37bf34e3a2cdf8c31bf80290deb656102e0c47010b89f60c194461d2b3cdf",
+            "bytes": 320408,
+            "records": 89
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/07",
+            "snapshot": "raw/hikaru-months/2015-07.json.gz",
+            "sha256": "cc5bf0f832d066c213307b634956e69bdc42af6007a3d1449a384980e15baa7c",
+            "bytes": 1812474,
+            "records": 475
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/08",
+            "snapshot": "raw/hikaru-months/2015-08.json.gz",
+            "sha256": "e1ac4f093252d42b17cc4edeb57f231529e54239671cc11c883668cb20381e5b",
+            "bytes": 277472,
+            "records": 73
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/09",
+            "snapshot": "raw/hikaru-months/2015-09.json.gz",
+            "sha256": "a74e70d728ce164fae89f5efc8a6187f5824cc30a7223fa4d8858ff79c3f5f87",
+            "bytes": 1822925,
+            "records": 494
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/10",
+            "snapshot": "raw/hikaru-months/2015-10.json.gz",
+            "sha256": "fda1774e4c789e6239a3e9fc2fa28e06585563c358d3bca671fbda0fc944c8e0",
+            "bytes": 692991,
+            "records": 197
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/11",
+            "snapshot": "raw/hikaru-months/2015-11.json.gz",
+            "sha256": "c9fc0fa209ebe03f7f3d6c3b4f932f8afe238d8569e081d93c11df6041fe0e32",
+            "bytes": 4239216,
+            "records": 1165
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2015/12",
+            "snapshot": "raw/hikaru-months/2015-12.json.gz",
+            "sha256": "979d5c7c0272239e035e698235a62d36614c7a7255ecf4224f8f0c7dd86165f8",
+            "bytes": 209611,
+            "records": 55
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/01",
+            "snapshot": "raw/hikaru-months/2016-01.json.gz",
+            "sha256": "7dd6a70d136698d153d5cedd58c591dd011e7e995e251f4995df364d2d3339af",
+            "bytes": 2513291,
+            "records": 693
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/02",
+            "snapshot": "raw/hikaru-months/2016-02.json.gz",
+            "sha256": "048c650a42bc5ac8819bde51b7549f6c5048d0a9b2da18cd029955529cc1916e",
+            "bytes": 2790130,
+            "records": 745
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/03",
+            "snapshot": "raw/hikaru-months/2016-03.json.gz",
+            "sha256": "96feceddd5423df016b828fad5cce414844e27eff2fb5af274fe882a35569579",
+            "bytes": 484879,
+            "records": 127
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/04",
+            "snapshot": "raw/hikaru-months/2016-04.json.gz",
+            "sha256": "a708206d49efe1d9021964eae39345b332f57cac427faf95482a7601302aa968",
+            "bytes": 6490870,
+            "records": 1742
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/05",
+            "snapshot": "raw/hikaru-months/2016-05.json.gz",
+            "sha256": "6c326891308977348ebdd920864bb671c6561dcb100742690ac93e86e2058a44",
+            "bytes": 2591825,
+            "records": 663
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/06",
+            "snapshot": "raw/hikaru-months/2016-06.json.gz",
+            "sha256": "437c0b0a4c6bfa6a2109c329355c20a60cc98d64da3099cd5c7d8b8d5d50df39",
+            "bytes": 1853067,
+            "records": 494
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/07",
+            "snapshot": "raw/hikaru-months/2016-07.json.gz",
+            "sha256": "38baf92f1d6d489360520c95213b9d567c576651911eccfc3948834dc671d98d",
+            "bytes": 859816,
+            "records": 223
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/08",
+            "snapshot": "raw/hikaru-months/2016-08.json.gz",
+            "sha256": "4df1277938b7b52c2c1ea4194b85c961355eb83a49c673e52b3d04840b28f332",
+            "bytes": 512945,
+            "records": 132
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/09",
+            "snapshot": "raw/hikaru-months/2016-09.json.gz",
+            "sha256": "6fbcbd36b7fb51d57f62a0ba0bcb5cff7f66623bb83644c2f89c367299ab6438",
+            "bytes": 305975,
+            "records": 114
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/10",
+            "snapshot": "raw/hikaru-months/2016-10.json.gz",
+            "sha256": "f0b6fd4dfac603c70b4693d42175e88af8c696b89591f5480f0d18dfa6faf5ac",
+            "bytes": 1109706,
+            "records": 286
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/11",
+            "snapshot": "raw/hikaru-months/2016-11.json.gz",
+            "sha256": "02404cca87f777bdca8df07374d4e9a561fbcf9523a4c413eb71506f4032caa9",
+            "bytes": 201937,
+            "records": 48
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2016/12",
+            "snapshot": "raw/hikaru-months/2016-12.json.gz",
+            "sha256": "45608cadd2d0eaf3cb04cb24829402f6f12660e209ad64ca827c752a62101aed",
+            "bytes": 1618550,
+            "records": 422
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/01",
+            "snapshot": "raw/hikaru-months/2017-01.json.gz",
+            "sha256": "ca30fb1ebcf9eb26b061660d49f41579742a36ed22c9e60bf252e8081769e8f7",
+            "bytes": 3162394,
+            "records": 801
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/02",
+            "snapshot": "raw/hikaru-months/2017-02.json.gz",
+            "sha256": "35c2d65a6143e5f71dac401ce873f7be556bf167bbeee9b0eb92521e022362f8",
+            "bytes": 1115427,
+            "records": 264
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/03",
+            "snapshot": "raw/hikaru-months/2017-03.json.gz",
+            "sha256": "268061fe6d97392eeaf4fd78b4fcb3adbc64b2dedc6daeb80dca3158c5aa247a",
+            "bytes": 1910703,
+            "records": 485
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/04",
+            "snapshot": "raw/hikaru-months/2017-04.json.gz",
+            "sha256": "5347e52c99b0738eac1dff36b1cebdd67e8a2834b9d1e23ce4185c5c62fe6a68",
+            "bytes": 1038245,
+            "records": 266
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/05",
+            "snapshot": "raw/hikaru-months/2017-05.json.gz",
+            "sha256": "5ac882d0116a0bf3cc3fc74b0ed6cbabd9eff9bc360f1d08df0d9a8af73a89d5",
+            "bytes": 1583406,
+            "records": 402
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/06",
+            "snapshot": "raw/hikaru-months/2017-06.json.gz",
+            "sha256": "e9b3f06174849164b0664bca70deb816b358202a1109043217a144a0e9d91c90",
+            "bytes": 1259290,
+            "records": 327
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/07",
+            "snapshot": "raw/hikaru-months/2017-07.json.gz",
+            "sha256": "9557921f13be686036b7ddbf0879fa54c50f8379d005d90cbf54e0898d988958",
+            "bytes": 1750531,
+            "records": 452
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/08",
+            "snapshot": "raw/hikaru-months/2017-08.json.gz",
+            "sha256": "98463cbf89a52e5abf0afc77e66c24798b4f6651eabd84d88af7e40cde0b01a6",
+            "bytes": 1747204,
+            "records": 448
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/09",
+            "snapshot": "raw/hikaru-months/2017-09.json.gz",
+            "sha256": "b985b057e37b467cc6fed5863be288ba032c5610d44a1a6f3b3c08fdaff90ed9",
+            "bytes": 2960107,
+            "records": 760
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/10",
+            "snapshot": "raw/hikaru-months/2017-10.json.gz",
+            "sha256": "2ac46fa61519edd72e97aa8f1608c41b4c8e7282345e87dd37076a7703bf832d",
+            "bytes": 2451980,
+            "records": 622
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/11",
+            "snapshot": "raw/hikaru-months/2017-11.json.gz",
+            "sha256": "ca578e81f1dc671cb8eb335ea85c597efab11ec71db7cdb2996f585e36d8e046",
+            "bytes": 844583,
+            "records": 200
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2017/12",
+            "snapshot": "raw/hikaru-months/2017-12.json.gz",
+            "sha256": "1ac82954146611e5083c4cb474117c4437ba3555b6ea934b8d9c05f4ee548efe",
+            "bytes": 1115367,
+            "records": 265
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/01",
+            "snapshot": "raw/hikaru-months/2018-01.json.gz",
+            "sha256": "10ebd070cd8fec123aaef84ba9f116d339017a43dad7bf42b7d58a9d0b446bf5",
+            "bytes": 349584,
+            "records": 89
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/02",
+            "snapshot": "raw/hikaru-months/2018-02.json.gz",
+            "sha256": "200a5cb9179b3372c5f45b7ce5a749e994284c7d98ccebdaf37809358d9b1923",
+            "bytes": 2195018,
+            "records": 544
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/03",
+            "snapshot": "raw/hikaru-months/2018-03.json.gz",
+            "sha256": "7b48b8f2112d2090c27080e3a1c924809c02407d6383e857f52c6f7ce52f66b5",
+            "bytes": 1173094,
+            "records": 292
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/04",
+            "snapshot": "raw/hikaru-months/2018-04.json.gz",
+            "sha256": "1aef20e5266af42f7d57f4f906f093d3e4db8c4c9e55ef3bc84f7f6aedd71777",
+            "bytes": 1661985,
+            "records": 423
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/05",
+            "snapshot": "raw/hikaru-months/2018-05.json.gz",
+            "sha256": "3620defdfefde6f50cd195dfe493921522fc753a5cb4f61e6fd6cc9d3edef03d",
+            "bytes": 427794,
+            "records": 107
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/06",
+            "snapshot": "raw/hikaru-months/2018-06.json.gz",
+            "sha256": "9f69a5b98f0e51228465f5d801a1bfa9699ee279fd741f01dbd353b879cc4482",
+            "bytes": 1592634,
+            "records": 391
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/07",
+            "snapshot": "raw/hikaru-months/2018-07.json.gz",
+            "sha256": "5173f439ec47398e685fdf6f41382099a9e1860f5077e840ab1251118eb715ac",
+            "bytes": 1836149,
+            "records": 456
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/08",
+            "snapshot": "raw/hikaru-months/2018-08.json.gz",
+            "sha256": "4a1cf92a23b317981517ab4be73e199aa2d08ab78247aeb4811e49a8667f63cd",
+            "bytes": 729582,
+            "records": 181
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/09",
+            "snapshot": "raw/hikaru-months/2018-09.json.gz",
+            "sha256": "95e95412d027f9b7e0da0350d1d46d05231528eec75be3195cf2b07a7b0e1902",
+            "bytes": 637058,
+            "records": 158
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/10",
+            "snapshot": "raw/hikaru-months/2018-10.json.gz",
+            "sha256": "723c73e5c762502e40363094f01be9c33f2ec95ac73090446a0f29c4ebb1449c",
+            "bytes": 1671798,
+            "records": 430
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/11",
+            "snapshot": "raw/hikaru-months/2018-11.json.gz",
+            "sha256": "b0bfbe9beff48a4c430d5857513be3ab1292dcd24e21833186d15efb44d42172",
+            "bytes": 4547838,
+            "records": 1138
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2018/12",
+            "snapshot": "raw/hikaru-months/2018-12.json.gz",
+            "sha256": "0bc3d6036dfacde10825f5548ab6388a354ed1a42ba100b7489a40cb6397e165",
+            "bytes": 2219563,
+            "records": 574
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/01",
+            "snapshot": "raw/hikaru-months/2019-01.json.gz",
+            "sha256": "3644e64dec0261db8cf9a130087af2ab7f573c5052d39cfa1110083d987f0b2d",
+            "bytes": 3533572,
+            "records": 902
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/02",
+            "snapshot": "raw/hikaru-months/2019-02.json.gz",
+            "sha256": "d2e4f64ce9db053c6718771be7756e1b99f3116f1dc168ade02630bda17f416d",
+            "bytes": 2646744,
+            "records": 706
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/03",
+            "snapshot": "raw/hikaru-months/2019-03.json.gz",
+            "sha256": "db8ed7a92734fc2c23110125750c6e2c6ac448ee47ab95a5f039ba49d8a8b54e",
+            "bytes": 3058351,
+            "records": 784
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/04",
+            "snapshot": "raw/hikaru-months/2019-04.json.gz",
+            "sha256": "82b188a4b5a013921220d0a7ce86e9b121d8a59b18b19e10e7d3f7c0734de958",
+            "bytes": 4535137,
+            "records": 1110
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/05",
+            "snapshot": "raw/hikaru-months/2019-05.json.gz",
+            "sha256": "91688d42c2cd8fbf0e9a62248347782de0057bf23dee21063409d4413f471719",
+            "bytes": 2163592,
+            "records": 528
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/06",
+            "snapshot": "raw/hikaru-months/2019-06.json.gz",
+            "sha256": "0f5df9e97aaccc9f5c6bd38de7715f9af3bb1a6815dffb359dce888a36b9f68e",
+            "bytes": 1373266,
+            "records": 371
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/07",
+            "snapshot": "raw/hikaru-months/2019-07.json.gz",
+            "sha256": "c54942fb65c0dd6f76f08c1fe8d36ea3a986ba148805b2589acdd93f23747873",
+            "bytes": 1773229,
+            "records": 470
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/08",
+            "snapshot": "raw/hikaru-months/2019-08.json.gz",
+            "sha256": "e98215e6d4b162894ade92306b87a99bcc8e256b4a25a7ab0ae8fb14eec9a6f2",
+            "bytes": 1853750,
+            "records": 470
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/09",
+            "snapshot": "raw/hikaru-months/2019-09.json.gz",
+            "sha256": "330f43aaf5a3eadb49d8a2c24df2da0894fd800912ce2af8ecf0ad28ef2cdb4e",
+            "bytes": 1485401,
+            "records": 382
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/10",
+            "snapshot": "raw/hikaru-months/2019-10.json.gz",
+            "sha256": "39218545504c3df916d2bbdad01e1cb0a4eb3b00a2cebb83bb84de00af76821f",
+            "bytes": 1287038,
+            "records": 318
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/11",
+            "snapshot": "raw/hikaru-months/2019-11.json.gz",
+            "sha256": "c4c631974dfe4c5b6d82fa8c2f637d424765e5b669f289fe4692ccf917a11b6c",
+            "bytes": 1259170,
+            "records": 324
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2019/12",
+            "snapshot": "raw/hikaru-months/2019-12.json.gz",
+            "sha256": "4bddf24ed1d9ef1122072f986c65cf998c50e41d39e4237bafba707d766cd42c",
+            "bytes": 2113734,
+            "records": 531
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/01",
+            "snapshot": "raw/hikaru-months/2020-01.json.gz",
+            "sha256": "55cd9c4919a67d2042d68a05ffe0841abc7830cf350e68ad6c4217b5005b0238",
+            "bytes": 1680754,
+            "records": 426
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/02",
+            "snapshot": "raw/hikaru-months/2020-02.json.gz",
+            "sha256": "d98d2ff1839d8452710166756120af8cf8ff90afd80232b63671d5d649e978b3",
+            "bytes": 2496812,
+            "records": 621
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/03",
+            "snapshot": "raw/hikaru-months/2020-03.json.gz",
+            "sha256": "64bfafbe24c082afb44a029640942ee9ffb5db12e34a88e3a791a75b14fd257a",
+            "bytes": 5450294,
+            "records": 1360
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/04",
+            "snapshot": "raw/hikaru-months/2020-04.json.gz",
+            "sha256": "786c078b504d29239a65652ea3a023baab106612d780ace314f0082c04867960",
+            "bytes": 5023487,
+            "records": 1276
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/05",
+            "snapshot": "raw/hikaru-months/2020-05.json.gz",
+            "sha256": "b76d7ae4baa21007026f2fd0c3c06aa9a8a1192f2abfb7cdae30d03169c3675f",
+            "bytes": 4456385,
+            "records": 1148
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/06",
+            "snapshot": "raw/hikaru-months/2020-06.json.gz",
+            "sha256": "340cefc7067582295bce08a5f8c24ead3e8cfc6985e79c825a2e474b884c007f",
+            "bytes": 2675393,
+            "records": 676
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/07",
+            "snapshot": "raw/hikaru-months/2020-07.json.gz",
+            "sha256": "ddb3e486be1f8118c30ce046993348599e50caabacd1fd3b6bfe09eb9ba26f90",
+            "bytes": 2550797,
+            "records": 641
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/08",
+            "snapshot": "raw/hikaru-months/2020-08.json.gz",
+            "sha256": "cdc6e02875f9de373df1d4eb6da5151b279731cd12058530abcefa40c715b515",
+            "bytes": 626283,
+            "records": 176
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/09",
+            "snapshot": "raw/hikaru-months/2020-09.json.gz",
+            "sha256": "9d8fd9cc51765cb519723af0f1782ba08cb82a60e1a15221bfc3e65b171a4d25",
+            "bytes": 1282301,
+            "records": 328
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/10",
+            "snapshot": "raw/hikaru-months/2020-10.json.gz",
+            "sha256": "84122674c14735750f830d5cd07a488d8f90dd83987eb6cedcb3870bcd36f254",
+            "bytes": 2686366,
+            "records": 666
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/11",
+            "snapshot": "raw/hikaru-months/2020-11.json.gz",
+            "sha256": "1208b2a6f302bca3350b10f79a59fdef4798c7a34d6f8ae44369b239f9c5ec8d",
+            "bytes": 3958235,
+            "records": 954
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2020/12",
+            "snapshot": "raw/hikaru-months/2020-12.json.gz",
+            "sha256": "ce25fb1e32ee9a6b7f6b97291ff5bb6d1bb9f33e6cf100a0fa0f8bac9a377eea",
+            "bytes": 1812966,
+            "records": 428
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/01",
+            "snapshot": "raw/hikaru-months/2021-01.json.gz",
+            "sha256": "faac0c8edf1880a0b27b454b40c21384b5920341b9fe59e20a08ccbb4da74db0",
+            "bytes": 2164477,
+            "records": 534
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/02",
+            "snapshot": "raw/hikaru-months/2021-02.json.gz",
+            "sha256": "b27034bca05e59cdbcdf1e4085c916f84f2378370a1ab7393aa13c4b86b513af",
+            "bytes": 1730913,
+            "records": 436
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/03",
+            "snapshot": "raw/hikaru-months/2021-03.json.gz",
+            "sha256": "d075bc1cd13f60544947003f81d351d9a0b4a5e3bed7f8e9fb97eba29e7479d3",
+            "bytes": 1921902,
+            "records": 477
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/04",
+            "snapshot": "raw/hikaru-months/2021-04.json.gz",
+            "sha256": "cf874d41cfcd23b610b8496d866255d25cc91f52624c564e165514054899481e",
+            "bytes": 2000787,
+            "records": 499
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/05",
+            "snapshot": "raw/hikaru-months/2021-05.json.gz",
+            "sha256": "b95598f371295d5ba8a58f72e890e77991342f5c7940ed31db15716fea236fa5",
+            "bytes": 1642237,
+            "records": 404
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/06",
+            "snapshot": "raw/hikaru-months/2021-06.json.gz",
+            "sha256": "2c051b02b09b283f3f285274e82902c9c68b6997b2db9ae4190b01e2e763064f",
+            "bytes": 2317493,
+            "records": 584
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/07",
+            "snapshot": "raw/hikaru-months/2021-07.json.gz",
+            "sha256": "4739eee02280988e6f99a6c6d2b39648af16cb497c12f0e4da3f0d6f645ecc16",
+            "bytes": 1666610,
+            "records": 408
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/08",
+            "snapshot": "raw/hikaru-months/2021-08.json.gz",
+            "sha256": "db92085bdaa90f662496207d0824a856ceab1da53b20de1739d32ba9769381eb",
+            "bytes": 921496,
+            "records": 221
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/09",
+            "snapshot": "raw/hikaru-months/2021-09.json.gz",
+            "sha256": "de0ca2a6f983870c10d5e2d898f8426848407ec9a4a13fc1fd8efa0c4b9872d8",
+            "bytes": 1705113,
+            "records": 421
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/10",
+            "snapshot": "raw/hikaru-months/2021-10.json.gz",
+            "sha256": "4e10b87e060d422dded0c2e3279e28460922ea3b63e2b82b41f224d1d7c8088e",
+            "bytes": 1871995,
+            "records": 453
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/11",
+            "snapshot": "raw/hikaru-months/2021-11.json.gz",
+            "sha256": "e628fe3bc57698e19c694206116e87480bca2fe24ac977e0ff24c1fc5a812a43",
+            "bytes": 2817041,
+            "records": 693
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2021/12",
+            "snapshot": "raw/hikaru-months/2021-12.json.gz",
+            "sha256": "90f9c216ed9644b9f94919553dbef0ee74e6e122cc3df40e7add7ba6d80b915a",
+            "bytes": 2033412,
+            "records": 491
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/01",
+            "snapshot": "raw/hikaru-months/2022-01.json.gz",
+            "sha256": "c01924e56d9c5df7ddce458042e39e6bf5f55ce52564901ac7d029f2dd475d5d",
+            "bytes": 1007286,
+            "records": 232
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/02",
+            "snapshot": "raw/hikaru-months/2022-02.json.gz",
+            "sha256": "181bffd65ae1bae41470d3f7026ee992fbe2c22dd1a8927723896167366a45e1",
+            "bytes": 774300,
+            "records": 176
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/03",
+            "snapshot": "raw/hikaru-months/2022-03.json.gz",
+            "sha256": "3e00b29b67333eb0aea9bb10d7c468cd3a12b5d5741ec927988e979eb27e94f6",
+            "bytes": 1828488,
+            "records": 444
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/04",
+            "snapshot": "raw/hikaru-months/2022-04.json.gz",
+            "sha256": "737f21514a55e08039ca5ad289e5c697330d26bfcaa69de0543a1c9e2754c2a4",
+            "bytes": 1997191,
+            "records": 469
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/05",
+            "snapshot": "raw/hikaru-months/2022-05.json.gz",
+            "sha256": "81bf88ff8cb1f6a60a56d35d9e5a80ae42003fa22a304c08e3bd53d3b56c756b",
+            "bytes": 1480716,
+            "records": 338
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/06",
+            "snapshot": "raw/hikaru-months/2022-06.json.gz",
+            "sha256": "2a39311587bd623a2dce35721ec6ced81a07fc413d574a90cdba9c174cb724a7",
+            "bytes": 350502,
+            "records": 76
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/07",
+            "snapshot": "raw/hikaru-months/2022-07.json.gz",
+            "sha256": "45b37b45c8bd70e9d478d43156da9c8e04aa62985b1c392af435008fc8e08558",
+            "bytes": 1423470,
+            "records": 340
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/08",
+            "snapshot": "raw/hikaru-months/2022-08.json.gz",
+            "sha256": "2a9d551f116e5b613ec57fd79a9209feb4e30a0dd566f416e63b9f3cff26d05e",
+            "bytes": 1527397,
+            "records": 363
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/09",
+            "snapshot": "raw/hikaru-months/2022-09.json.gz",
+            "sha256": "1c2489c9d00be7bbb3243cf1f9d36c1c611cf865f7e8a8c7d7fa84a707447b24",
+            "bytes": 792044,
+            "records": 192
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/10",
+            "snapshot": "raw/hikaru-months/2022-10.json.gz",
+            "sha256": "c916d92d8b3aa05da39504f08d8afa6f83552fbfea580fb1c5ca361b5dbd3844",
+            "bytes": 879112,
+            "records": 216
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/11",
+            "snapshot": "raw/hikaru-months/2022-11.json.gz",
+            "sha256": "fa9ca4c41147fdec3826426d203978ce19f146b9bce9c5fe01de0453252b9131",
+            "bytes": 1247115,
+            "records": 291
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2022/12",
+            "snapshot": "raw/hikaru-months/2022-12.json.gz",
+            "sha256": "f967dd2bc83ace647ef564bdf010ea665ea086928038c7925946a16afa8cee97",
+            "bytes": 1216188,
+            "records": 282
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/01",
+            "snapshot": "raw/hikaru-months/2023-01.json.gz",
+            "sha256": "129a794b1deb9f6145f33b0012a949f6b51a606aa66870aed423a0ef5f023bf0",
+            "bytes": 2196263,
+            "records": 517
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/02",
+            "snapshot": "raw/hikaru-months/2023-02.json.gz",
+            "sha256": "2b6a3f916b566a1259911b99e1c38e8ec31c65fed50717119bad94c14b36a220",
+            "bytes": 1695055,
+            "records": 418
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/03",
+            "snapshot": "raw/hikaru-months/2023-03.json.gz",
+            "sha256": "c0252408a229b20093520a64305269c8b1b71bf5f59ce75c6af16d34d6e3dda7",
+            "bytes": 1679853,
+            "records": 409
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/04",
+            "snapshot": "raw/hikaru-months/2023-04.json.gz",
+            "sha256": "153209ea9db3cae6875f168d0af7ea5066dc3699e480f900ab1f6434ae2608ed",
+            "bytes": 2270802,
+            "records": 543
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/05",
+            "snapshot": "raw/hikaru-months/2023-05.json.gz",
+            "sha256": "33ab26e260eb4c6f8a86f67aad8eeba9c3df6bc950f9a9cb22d7da2baa77fbdb",
+            "bytes": 2313857,
+            "records": 567
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/06",
+            "snapshot": "raw/hikaru-months/2023-06.json.gz",
+            "sha256": "db03aa9cfa3a4880b8af2ba211aecf9c7dac1d29dc0e2bfc62e6aaf24f1caf2f",
+            "bytes": 2966517,
+            "records": 719
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/07",
+            "snapshot": "raw/hikaru-months/2023-07.json.gz",
+            "sha256": "29aca3ec4f8a66ca9b6af071e0ddd31a0432440943def92df1ee8f3636db2305",
+            "bytes": 4728732,
+            "records": 1178
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/08",
+            "snapshot": "raw/hikaru-months/2023-08.json.gz",
+            "sha256": "ee1ec6a78afd145f63582b03051ea83fe521bffb3d4951728ef257a03671a334",
+            "bytes": 1596371,
+            "records": 395
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/09",
+            "snapshot": "raw/hikaru-months/2023-09.json.gz",
+            "sha256": "d77a9e0472bb7c69170f002ca88fd0a99364234d6e0d709c61a4ac2c154ca3ca",
+            "bytes": 3236017,
+            "records": 777
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/10",
+            "snapshot": "raw/hikaru-months/2023-10.json.gz",
+            "sha256": "5fc84e7cf5049b848bc9d21618b3fdf3fa068cc8a383f2086565945636d2a234",
+            "bytes": 1029301,
+            "records": 250
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/11",
+            "snapshot": "raw/hikaru-months/2023-11.json.gz",
+            "sha256": "a97d7fc1b3e8dca70cce027e0460a18cb007992fc04dc5e0e719e34b0d88c089",
+            "bytes": 3077750,
+            "records": 749
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2023/12",
+            "snapshot": "raw/hikaru-months/2023-12.json.gz",
+            "sha256": "4419d725c90fd9059af3a48a9c52355f862cef8d381770e2125cebb166517cb3",
+            "bytes": 2579640,
+            "records": 631
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/01",
+            "snapshot": "raw/hikaru-months/2024-01.json.gz",
+            "sha256": "ae48eb42ec078a07fb5e610b1714bcfe8eff78e17ce69ba2eb6fb996cf7d8365",
+            "bytes": 4355165,
+            "records": 1045
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/02",
+            "snapshot": "raw/hikaru-months/2024-02.json.gz",
+            "sha256": "2f8968c6a2e36d0fa861d1dfc2d0594460d1cb6c50d788f02f9c6b884e25148e",
+            "bytes": 4242830,
+            "records": 1045
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/03",
+            "snapshot": "raw/hikaru-months/2024-03.json.gz",
+            "sha256": "bf705f4edb51d8bfa34612571a827bbdb799a8448408548f5653e6a8a3b7ee88",
+            "bytes": 1923172,
+            "records": 476
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/04",
+            "snapshot": "raw/hikaru-months/2024-04.json.gz",
+            "sha256": "678b5f6765f9f52a8cfbd6b5eea04262fce15ca41925f89e4d2ccc53e0f51736",
+            "bytes": 1074977,
+            "records": 252
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/05",
+            "snapshot": "raw/hikaru-months/2024-05.json.gz",
+            "sha256": "3078d3b5db327464ada1ff7d9d37cbb13c84e1e44771c9e4005e7cd9a8ce6c3a",
+            "bytes": 2769736,
+            "records": 679
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/06",
+            "snapshot": "raw/hikaru-months/2024-06.json.gz",
+            "sha256": "d1aa482acb360d28ede89869aa51eee3a47d4a58eeddd5157790d9e6f28e6b81",
+            "bytes": 1958596,
+            "records": 473
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/07",
+            "snapshot": "raw/hikaru-months/2024-07.json.gz",
+            "sha256": "de40e7afb0d0fc71b2e3987b6dcab92e7203713eedba6fa1f6dcf1b2df483b16",
+            "bytes": 3144846,
+            "records": 761
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/08",
+            "snapshot": "raw/hikaru-months/2024-08.json.gz",
+            "sha256": "6b9289b1c0b431c9eff47e88e03e9c0a807c0eca8e39a6a2c93338700a1992c6",
+            "bytes": 2833363,
+            "records": 682
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/09",
+            "snapshot": "raw/hikaru-months/2024-09.json.gz",
+            "sha256": "8a3c3688fbfc7eb899e04798e24d4ced0445e06f756104fac2ddae5d9c8fe334",
+            "bytes": 2651962,
+            "records": 640
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/10",
+            "snapshot": "raw/hikaru-months/2024-10.json.gz",
+            "sha256": "295229bca97719bcce23d3e39b34d8c82d130a1909e43d2679243c2dd8360cba",
+            "bytes": 1354015,
+            "records": 344
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/11",
+            "snapshot": "raw/hikaru-months/2024-11.json.gz",
+            "sha256": "fffa43b0eb802ecda183ab2718108bcc490dfbaba2f80ec0409a9ac664752c4b",
+            "bytes": 3527574,
+            "records": 876
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2024/12",
+            "snapshot": "raw/hikaru-months/2024-12.json.gz",
+            "sha256": "d0b6c1a4ce26c5366ceb12edf9558782af3c7319f7633a3f007aa7ea0b105712",
+            "bytes": 1674930,
+            "records": 406
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/01",
+            "snapshot": "raw/hikaru-months/2025-01.json.gz",
+            "sha256": "c8c9ae2707c0fcf9ddb63ea3908176c23a40bfc8f0df9133ecfde621f962fac6",
+            "bytes": 2015750,
+            "records": 485
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/02",
+            "snapshot": "raw/hikaru-months/2025-02.json.gz",
+            "sha256": "636aca0d34a31aaa1b7b047e453c22c23e61ac033f008309b21c058ddab2711e",
+            "bytes": 1782398,
+            "records": 433
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/03",
+            "snapshot": "raw/hikaru-months/2025-03.json.gz",
+            "sha256": "fc96efa8eab3686507cd8e672cee633a0fe8045cce06302af95ec851934c5219",
+            "bytes": 2027793,
+            "records": 505
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/04",
+            "snapshot": "raw/hikaru-months/2025-04.json.gz",
+            "sha256": "4fddfd71a3a3641a92497952ae2a5b510b59dca84d10a7900edc21350c3bc300",
+            "bytes": 850173,
+            "records": 196
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/05",
+            "snapshot": "raw/hikaru-months/2025-05.json.gz",
+            "sha256": "2a72c6ebaddafb947c1dcb7066141b183e4fb9d7448156537f582d597576cc15",
+            "bytes": 2565761,
+            "records": 624
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/06",
+            "snapshot": "raw/hikaru-months/2025-06.json.gz",
+            "sha256": "ec69f0dc83d194c172bf8d4a031a1db6ec833a0a11d00c2ebdfd0d185f2a6c52",
+            "bytes": 2727446,
+            "records": 678
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/07",
+            "snapshot": "raw/hikaru-months/2025-07.json.gz",
+            "sha256": "765f5cc2a733dc506a00fecd24f58d97c40b8df0ce1c0ade1e4b8c39d248f7e2",
+            "bytes": 3169786,
+            "records": 795
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/08",
+            "snapshot": "raw/hikaru-months/2025-08.json.gz",
+            "sha256": "541cad6aae4fbafcb1ae721496db4c5721856a572f02a2928fbf19218d6ae927",
+            "bytes": 2870329,
+            "records": 712
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/09",
+            "snapshot": "raw/hikaru-months/2025-09.json.gz",
+            "sha256": "f93965b11f65852bbce602b95b8323c82cdd6391b4397c2c9845de06af8326de",
+            "bytes": 2170946,
+            "records": 548
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/10",
+            "snapshot": "raw/hikaru-months/2025-10.json.gz",
+            "sha256": "c226be01a59a2bbfe23be7cd3957250ac011384c5274a9ae4c4fe29f60d88c20",
+            "bytes": 1385405,
+            "records": 350
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/11",
+            "snapshot": "raw/hikaru-months/2025-11.json.gz",
+            "sha256": "2af2b722123f01c530e83c8ef643eff34564429304473421b66e1504cb7beecc",
+            "bytes": 2657279,
+            "records": 624
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2025/12",
+            "snapshot": "raw/hikaru-months/2025-12.json.gz",
+            "sha256": "de7563f36f9d7ff70f215f8c937155e70993cb78690580508d6da71415ae8fbb",
+            "bytes": 1387508,
+            "records": 343
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/01",
+            "snapshot": "raw/hikaru-months/2026-01.json.gz",
+            "sha256": "061d0bfe3d345da5abc3da791abcccab77203b48715e3517a1109ed5f530f561",
+            "bytes": 3437113,
+            "records": 828
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/02",
+            "snapshot": "raw/hikaru-months/2026-02.json.gz",
+            "sha256": "52863f06d72d1540154e5d08104e3ad01b094e31f620e39ee0b3ec1a7e5354db",
+            "bytes": 1638190,
+            "records": 382
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/03",
+            "snapshot": "raw/hikaru-months/2026-03.json.gz",
+            "sha256": "d37bd1cd810e208b748b3bfb24d7bf810941c6273de710d0699065b795c37d7c",
+            "bytes": 1249937,
+            "records": 295
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/04",
+            "snapshot": "raw/hikaru-months/2026-04.json.gz",
+            "sha256": "62d768c2c7c026c7fd2b5bbae5d6bbf6c2987f4d278629bed447f275f8a21fc6",
+            "bytes": 714677,
+            "records": 177
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/05",
+            "snapshot": "raw/hikaru-months/2026-05.json.gz",
+            "sha256": "668356bafee508abd88aa26441c860ad78eb99bb20b6b7132862e76c4e148bd9",
+            "bytes": 2004042,
+            "records": 488
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/06",
+            "snapshot": "raw/hikaru-months/2026-06.json.gz",
+            "sha256": "6954463abfcba3d9850953a5dbdf6409c63bbcc2a3b2bd95c709101e4565358d",
+            "bytes": 2930440,
+            "records": 709
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/07",
+            "snapshot": "raw/hikaru-months/2026-07.json.gz",
+            "sha256": "2ee4d6aa345f609acc5895f8c36d45e0d9a1174fcb9a64bb96759350b7851d11",
+            "bytes": 2497667,
+            "records": 588
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/08",
+            "snapshot": "raw/hikaru-months/2026-08.json.gz",
+            "sha256": "aa70f29e7c2979f7958a7e3710fab3eab379028ac52c4b520efdd45b5387970a",
+            "bytes": 2053106,
+            "records": 493
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/09",
+            "snapshot": "raw/hikaru-months/2026-09.json.gz",
+            "sha256": "f397970e6bf89177f2b174902ec7aae719e9ebd3b42b723ff7da3d89959de95f",
+            "bytes": 2131093,
+            "records": 509
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/10",
+            "snapshot": "raw/hikaru-months/2026-10.json.gz",
+            "sha256": "16225a1b8f1f1b5d3e904d693d828dc3d21d825f175b951c411a287e6c304bce",
+            "bytes": 2420812,
+            "records": 583
+          },
+          {
+            "url": "https://api.chess.com/pub/player/hikaru/games/2026/11",
+            "snapshot": "raw/hikaru-months/2026-11.json.gz",
+            "sha256": "a955ec6c2ddc14798905901227ff198a7b6f168cbebedcaa9f87092b8e902b78",
+            "bytes": 1485905,
+            "records": 344
+          }
+        ],
+        "failures": [],
+        "combinedPgn": "raw/Nakamura-combined.pgn",
+        "combinedSha256": "61a95176d692884cae9a3be4592574f4f77391faaa072b1848c6e36f17a19ca3",
+        "notes": [
+          "The newest archive can be a partial month.",
+          "Only standard chess by the official Hikaru account is retained.",
+          "Legality and source deduplication are performed by the corpus builder."
+        ]
+      }
+    },
+    {
+      "id": "human",
+      "url": "https://csslab.cs.toronto.edu/data/chess/kdd/maia-chess-testing-set.csv.bz2",
+      "page": "https://csslab.cs.toronto.edu/datasets/",
+      "filename": "maia-chess-testing-set.csv.bz2",
+      "bytes": 209395633,
+      "sha256": "dd2a3801aa648b06f542786aafd4419328cd0d9fa907d63fe1f705df2992607b",
+      "scope": "Complete published research CSV derived from Lichess December 2019; all valid rows counted.",
+      "underlyingGamesLicense": "CC0, https://database.lichess.org/"
+    }
+  ],
+  "stats": {
+    "nakamura": {
+      "gamesRead": 79626,
+      "gamesAccepted": 73226,
+      "duplicates": 6397,
+      "rejected": 3,
+      "observations": 3170624,
+      "phases": {
+        "opening": 511538,
+        "middlegame": 1465008,
+        "endgame": 1194078
+      },
+      "byOrigin": {
+        "pgnmentor": {
+          "games": 10218,
+          "observations": 496747
+        },
+        "chesscom:Hikaru": {
+          "games": 63008,
+          "observations": 2673877
+        }
+      }
+    },
+    "human": {
+      "rowsRead": 11288275,
+      "validRows": 11288275,
+      "rejected": 0,
+      "games": 159921,
+      "phases": {
+        "opening": 2223847,
+        "middlegame": 5074999,
+        "endgame": 3989429
+      },
+      "ratingCohorts": {
+        "1": 2365721,
+        "2": 2677434,
+        "3": 6245120
+      },
+      "speeds": {
+        "Blitz": 9672561,
+        "Rapid": 1289217,
+        "Classical": 322074,
+        "Correspondence": 4423
+      },
+      "lowTimeRows": 64
+    }
+  },
+  "positions": 12047233,
+  "transitions": 12354018,
+  "nakamuraPositions": 2601411,
+  "humanPositions": 9497313,
+  "countTotals": [
+    3170624,
+    2365721,
+    2677434,
+    6245120
+  ],
+  "compressedBytes": 249190254,
+  "shards": {
+    "00": {
+      "file": "shards/00.json.gz",
+      "bytes": 973563,
+      "uncompressedBytes": 3473591,
+      "positions": 47059,
+      "sha256": "b643aeeac42c5d36f83da9aeedac966ab6d10877cf58361e83e3754c7ce66dff"
+    },
+    "01": {
+      "file": "shards/01.json.gz",
+      "bytes": 978547,
+      "uncompressedBytes": 3484585,
+      "positions": 47247,
+      "sha256": "f73100bc99c60284a1dc0e7b3f23126b7f8b62031574fb628f743791792de04d"
+    },
+    "02": {
+      "file": "shards/02.json.gz",
+      "bytes": 967639,
+      "uncompressedBytes": 3448994,
+      "positions": 46791,
+      "sha256": "fa751b64af2dd3374423a1e69ae39a8250e38c1c9c27410f3901ffabbe128d4d"
+    },
+    "03": {
+      "file": "shards/03.json.gz",
+      "bytes": 978602,
+      "uncompressedBytes": 3487879,
+      "positions": 47295,
+      "sha256": "7cd2af38c87cf0d6812d303bfc80716af28d5a0beadb3983e5f128c1c7eef208"
+    },
+    "04": {
+      "file": "shards/04.json.gz",
+      "bytes": 977287,
+      "uncompressedBytes": 3483410,
+      "positions": 47228,
+      "sha256": "6b5182e53a58404ad646e80c074933eea6558aa931afc4ce3cff73ba86f9d0e2"
+    },
+    "05": {
+      "file": "shards/05.json.gz",
+      "bytes": 978029,
+      "uncompressedBytes": 3490320,
+      "positions": 47310,
+      "sha256": "2798677fee28f66a3272961d01edc147ab7063b36651bc308327766031920578"
+    },
+    "06": {
+      "file": "shards/06.json.gz",
+      "bytes": 977066,
+      "uncompressedBytes": 3484119,
+      "positions": 47258,
+      "sha256": "2b00297420b8e815a086b1b9041d7d11b4ef614b62ef8634e4037dab9f93326a"
+    },
+    "07": {
+      "file": "shards/07.json.gz",
+      "bytes": 970597,
+      "uncompressedBytes": 3460668,
+      "positions": 46876,
+      "sha256": "c105d47af2d178844ad86f5b7147c257c0843288a79bf1820e0c3fb94134a357"
+    },
+    "08": {
+      "file": "shards/08.json.gz",
+      "bytes": 981566,
+      "uncompressedBytes": 3494453,
+      "positions": 47399,
+      "sha256": "7bddff9c7b7e438c8ab2b93caa4f6672651312cea110d9464740e18fa59b4767"
+    },
+    "09": {
+      "file": "shards/09.json.gz",
+      "bytes": 974646,
+      "uncompressedBytes": 3484046,
+      "positions": 47243,
+      "sha256": "195c62cac1b0c54a6794955a89606b8765c1cfc82f4dd84c3d64a298a7642046"
+    },
+    "0a": {
+      "file": "shards/0a.json.gz",
+      "bytes": 967041,
+      "uncompressedBytes": 3456717,
+      "positions": 46832,
+      "sha256": "86486f2e2177677fcbb7bcaea64c41e738991abe71c3b32cb958db0045ea9eee"
+    },
+    "0b": {
+      "file": "shards/0b.json.gz",
+      "bytes": 971040,
+      "uncompressedBytes": 3461166,
+      "positions": 46920,
+      "sha256": "51e7e6642ae9dc415cd0b15d63415863b351211a6fb86db2944563d9e8ab99a2"
+    },
+    "0c": {
+      "file": "shards/0c.json.gz",
+      "bytes": 971571,
+      "uncompressedBytes": 3461842,
+      "positions": 46952,
+      "sha256": "a4214dc24a9f35e37401e3b791b8f2cd40b2683e9b8f4ddd3338a6d0401a7799"
+    },
+    "0d": {
+      "file": "shards/0d.json.gz",
+      "bytes": 970556,
+      "uncompressedBytes": 3454373,
+      "positions": 46852,
+      "sha256": "c27e9cbb7c24a5bcccb4cc5d037b2d3be0a9081757b707252ed7d5ee6acfdfe6"
+    },
+    "0e": {
+      "file": "shards/0e.json.gz",
+      "bytes": 972269,
+      "uncompressedBytes": 3467517,
+      "positions": 47019,
+      "sha256": "84b5736ef92a5045bb0798aef93b705a490ed342303e77ebe7d8d7725b65716f"
+    },
+    "0f": {
+      "file": "shards/0f.json.gz",
+      "bytes": 969378,
+      "uncompressedBytes": 3454231,
+      "positions": 46837,
+      "sha256": "f3a4e1175b667cdf19e0b24c03abe8056885f077416b6d7edeb9b96cf02b1c53"
+    },
+    "10": {
+      "file": "shards/10.json.gz",
+      "bytes": 974760,
+      "uncompressedBytes": 3475708,
+      "positions": 47057,
+      "sha256": "dfe9779a746be44d6a0f883c561dfe2018c2e39cc1c6a32c3cdf17b7ceccf17c"
+    },
+    "11": {
+      "file": "shards/11.json.gz",
+      "bytes": 967945,
+      "uncompressedBytes": 3457468,
+      "positions": 46834,
+      "sha256": "3ae1b4a89275b704038b8caff4ca32232b46f6d66ec16efc94756621f63830b4"
+    },
+    "12": {
+      "file": "shards/12.json.gz",
+      "bytes": 972250,
+      "uncompressedBytes": 3465498,
+      "positions": 46982,
+      "sha256": "9567dc97862fbade79ce89cc995a93c87bf71226140b02a76b8eda775e7d05c9"
+    },
+    "13": {
+      "file": "shards/13.json.gz",
+      "bytes": 981438,
+      "uncompressedBytes": 3501960,
+      "positions": 47426,
+      "sha256": "f338ab496bb5e60088d115dadeef50183f2c19b71ad53d958b7ab9e76a041098"
+    },
+    "14": {
+      "file": "shards/14.json.gz",
+      "bytes": 969847,
+      "uncompressedBytes": 3457494,
+      "positions": 46824,
+      "sha256": "b93816d061f697576b9453c98573bc768a44fce34c69a83cac98c7ad99d1ffd7"
+    },
+    "15": {
+      "file": "shards/15.json.gz",
+      "bytes": 969891,
+      "uncompressedBytes": 3459413,
+      "positions": 46940,
+      "sha256": "9684428f99c643e854b4e4c836c316056feeee3250551598c4fcc1d281941b90"
+    },
+    "16": {
+      "file": "shards/16.json.gz",
+      "bytes": 970506,
+      "uncompressedBytes": 3457179,
+      "positions": 46853,
+      "sha256": "ec0d68ccf51aac2071cd2bfef10841787649cab44ec4f90764a0c02ad849160a"
+    },
+    "17": {
+      "file": "shards/17.json.gz",
+      "bytes": 974565,
+      "uncompressedBytes": 3477462,
+      "positions": 47135,
+      "sha256": "2b005684cded22bc8aaa559dc9b4440986d07d86050d1e99e745c5b5aa46c541"
+    },
+    "18": {
+      "file": "shards/18.json.gz",
+      "bytes": 970860,
+      "uncompressedBytes": 3465816,
+      "positions": 46959,
+      "sha256": "d31b2dc71182cab6847cac94e63178c33ff478b50d6ca89430c2c400089615e1"
+    },
+    "19": {
+      "file": "shards/19.json.gz",
+      "bytes": 973054,
+      "uncompressedBytes": 3471680,
+      "positions": 47057,
+      "sha256": "ce8d89aa9cc871bd15b0d079d178849721c5877caed329a280b4d1897f2b6312"
+    },
+    "1a": {
+      "file": "shards/1a.json.gz",
+      "bytes": 969569,
+      "uncompressedBytes": 3457733,
+      "positions": 46863,
+      "sha256": "2837593cecf70784efdf2afb16b6e95f8d72ededf995f51818b2dcee3f82c6fa"
+    },
+    "1b": {
+      "file": "shards/1b.json.gz",
+      "bytes": 971085,
+      "uncompressedBytes": 3463020,
+      "positions": 46973,
+      "sha256": "e4971bf1d8c4df544885690a730c674f3431b50a63042fc06627033d429a69d5"
+    },
+    "1c": {
+      "file": "shards/1c.json.gz",
+      "bytes": 971463,
+      "uncompressedBytes": 3461944,
+      "positions": 46910,
+      "sha256": "e5feafe87099faf1c757f7a36aeb1a97f8efb5d939ee65924c6d9290e9eed36b"
+    },
+    "1d": {
+      "file": "shards/1d.json.gz",
+      "bytes": 972846,
+      "uncompressedBytes": 3467318,
+      "positions": 47043,
+      "sha256": "b07c153ef73d0a0cb136035520ec180c3c49fab1baec9f68f30860f659684eee"
+    },
+    "1e": {
+      "file": "shards/1e.json.gz",
+      "bytes": 977031,
+      "uncompressedBytes": 3481283,
+      "positions": 47278,
+      "sha256": "0fddaddcd74e64663889cb9806da3783ec36cf19f7a59a877ef1dcf6d358f579"
+    },
+    "1f": {
+      "file": "shards/1f.json.gz",
+      "bytes": 972020,
+      "uncompressedBytes": 3465069,
+      "positions": 47014,
+      "sha256": "ee01451024f97b76c8e42eaefe2c3fffc424cafff5a0b9dcf725afb48e29280d"
+    },
+    "20": {
+      "file": "shards/20.json.gz",
+      "bytes": 976199,
+      "uncompressedBytes": 3483838,
+      "positions": 47250,
+      "sha256": "77570438ffd5e3862e46016b08c2313c953ffae9b07878e2d3cfb12b1778ace9"
+    },
+    "21": {
+      "file": "shards/21.json.gz",
+      "bytes": 963273,
+      "uncompressedBytes": 3434009,
+      "positions": 46610,
+      "sha256": "a351bc876190a36c39ccd60c4a08b2d7892ab1e7e1f8493322a03279c172ffaf"
+    },
+    "22": {
+      "file": "shards/22.json.gz",
+      "bytes": 971906,
+      "uncompressedBytes": 3463282,
+      "positions": 46900,
+      "sha256": "8937e2b2f1881f52792156a76be0a7f214141a09754a4d5881ef1c30ff21c486"
+    },
+    "23": {
+      "file": "shards/23.json.gz",
+      "bytes": 965206,
+      "uncompressedBytes": 3445715,
+      "positions": 46709,
+      "sha256": "8de5be2c0c9693631f5bfbce0fb917028238833c216bbbe06ea81a9866906eff"
+    },
+    "24": {
+      "file": "shards/24.json.gz",
+      "bytes": 981546,
+      "uncompressedBytes": 3497797,
+      "positions": 47462,
+      "sha256": "a11b3a4bda4fe68db801fc7a4814b692e432b6acd5e4a8ae6dc85e6bd5160a5d"
+    },
+    "25": {
+      "file": "shards/25.json.gz",
+      "bytes": 971402,
+      "uncompressedBytes": 3460539,
+      "positions": 46974,
+      "sha256": "ff87b106d29cc19add6706b7d5c82194f757673d189bfc7a0ec5a181b54d9b95"
+    },
+    "26": {
+      "file": "shards/26.json.gz",
+      "bytes": 969123,
+      "uncompressedBytes": 3458686,
+      "positions": 46837,
+      "sha256": "f64bd45946e0178cb576743a010c41461d0c6f756803db60a64766c1e48ab06e"
+    },
+    "27": {
+      "file": "shards/27.json.gz",
+      "bytes": 975978,
+      "uncompressedBytes": 3483852,
+      "positions": 47227,
+      "sha256": "cacdf0446d58dc0dbd5118ebdfa8d539dc0f0a5a1d4cf3576472455c4f672337"
+    },
+    "28": {
+      "file": "shards/28.json.gz",
+      "bytes": 970410,
+      "uncompressedBytes": 3459040,
+      "positions": 46878,
+      "sha256": "d20dc6ee3f65e8c280cc5f223dbcb019831817fc17a428d72fe497d838a58486"
+    },
+    "29": {
+      "file": "shards/29.json.gz",
+      "bytes": 974855,
+      "uncompressedBytes": 3480000,
+      "positions": 47151,
+      "sha256": "006d6c59f23909908a358d37f6c033c024164502330a0b1a6c57ab25d7ed4bfa"
+    },
+    "2a": {
+      "file": "shards/2a.json.gz",
+      "bytes": 971007,
+      "uncompressedBytes": 3462003,
+      "positions": 46974,
+      "sha256": "ce15de1dc8af6575276e931ea28ea8b5feb7f36cd19595adcfd09b47c0a4e640"
+    },
+    "2b": {
+      "file": "shards/2b.json.gz",
+      "bytes": 973746,
+      "uncompressedBytes": 3468624,
+      "positions": 47056,
+      "sha256": "f79f81cf68ea7e995c82d39591898553f256518871ade2ecc248ed1e339fcea3"
+    },
+    "2c": {
+      "file": "shards/2c.json.gz",
+      "bytes": 969376,
+      "uncompressedBytes": 3454825,
+      "positions": 46810,
+      "sha256": "9b6c130dc7e5c9aa9c38c12fc543f291f6bbaf0350166985261468be2582648d"
+    },
+    "2d": {
+      "file": "shards/2d.json.gz",
+      "bytes": 975268,
+      "uncompressedBytes": 3479124,
+      "positions": 47143,
+      "sha256": "fdf4fb76df7e4d8f6429401ec308b574ce2963b4e336d6beaec4be215c2f4964"
+    },
+    "2e": {
+      "file": "shards/2e.json.gz",
+      "bytes": 977778,
+      "uncompressedBytes": 3482818,
+      "positions": 47251,
+      "sha256": "c0a8c1e7b6a53a1364e319ac7a94047bcf79573aa582d7e169c6562a7a67f601"
+    },
+    "2f": {
+      "file": "shards/2f.json.gz",
+      "bytes": 967972,
+      "uncompressedBytes": 3453984,
+      "positions": 46842,
+      "sha256": "9209702e8eb475eb4453af5ea91a89cceb8e8bca94a08e9437a72b830b44b7ee"
+    },
+    "30": {
+      "file": "shards/30.json.gz",
+      "bytes": 975336,
+      "uncompressedBytes": 3481634,
+      "positions": 47189,
+      "sha256": "b99a8148889857bf0421457f4d81ba95f0eaad645c47be5b65f5cb0869015806"
+    },
+    "31": {
+      "file": "shards/31.json.gz",
+      "bytes": 967539,
+      "uncompressedBytes": 3448033,
+      "positions": 46756,
+      "sha256": "3de8570bf3f2fea71ca00ee3e9da8a0240b25f868a5830765272226fa676bbdc"
+    },
+    "32": {
+      "file": "shards/32.json.gz",
+      "bytes": 978055,
+      "uncompressedBytes": 3487600,
+      "positions": 47276,
+      "sha256": "37a4dee62514a96231ab22a82672a97c3066319517ef8d0453979f1d6de6af21"
+    },
+    "33": {
+      "file": "shards/33.json.gz",
+      "bytes": 972589,
+      "uncompressedBytes": 3471681,
+      "positions": 47091,
+      "sha256": "1c7d172c3acf0b86e5482529219cf08311ab2604cc5e38ce656e3f44389ca62b"
+    },
+    "34": {
+      "file": "shards/34.json.gz",
+      "bytes": 977001,
+      "uncompressedBytes": 3481638,
+      "positions": 47236,
+      "sha256": "2657bcc88ad64d1574c0bd5f6fd2e094d7d150bf885d7542c6b6241c0e2eedea"
+    },
+    "35": {
+      "file": "shards/35.json.gz",
+      "bytes": 971299,
+      "uncompressedBytes": 3464697,
+      "positions": 46976,
+      "sha256": "80dc76e31f43ba83ecb26555406b271718dc30779c2cef8e357257630086e292"
+    },
+    "36": {
+      "file": "shards/36.json.gz",
+      "bytes": 977374,
+      "uncompressedBytes": 3483882,
+      "positions": 47239,
+      "sha256": "fa21b4ece9503da7c6268e2283395ad4e72ac41d2f3aec252ce79293408bb008"
+    },
+    "37": {
+      "file": "shards/37.json.gz",
+      "bytes": 966570,
+      "uncompressedBytes": 3447315,
+      "positions": 46775,
+      "sha256": "f8ca6e92d0a0f3d66b15c9dcb5a4960edf99b26cf0dec57b4db556134926abd2"
+    },
+    "38": {
+      "file": "shards/38.json.gz",
+      "bytes": 973186,
+      "uncompressedBytes": 3473013,
+      "positions": 47075,
+      "sha256": "5d24e4a7a0223dd194baffe6ee55226cf5a73f963e80ff620cc7b4e011f4098c"
+    },
+    "39": {
+      "file": "shards/39.json.gz",
+      "bytes": 972324,
+      "uncompressedBytes": 3465675,
+      "positions": 47030,
+      "sha256": "e7eb5eb3aec46479ce825deaf4de295297b53ff436e0de99c396b58f4ebefd46"
+    },
+    "3a": {
+      "file": "shards/3a.json.gz",
+      "bytes": 973714,
+      "uncompressedBytes": 3473401,
+      "positions": 46991,
+      "sha256": "49ac6d827c8d67f8e3377361096b91b5d77776c24947aeff550305f4806f2d45"
+    },
+    "3b": {
+      "file": "shards/3b.json.gz",
+      "bytes": 974509,
+      "uncompressedBytes": 3473120,
+      "positions": 47097,
+      "sha256": "5ca17562ef81dcf9586f209abf8206b4926d7cb1f208c1102699676ae0b110b6"
+    },
+    "3c": {
+      "file": "shards/3c.json.gz",
+      "bytes": 967352,
+      "uncompressedBytes": 3446608,
+      "positions": 46784,
+      "sha256": "043a25d644805d1cc525b5aefa9aa281ac2f696de9da57a75c5036849eb1979a"
+    },
+    "3d": {
+      "file": "shards/3d.json.gz",
+      "bytes": 975052,
+      "uncompressedBytes": 3479570,
+      "positions": 47151,
+      "sha256": "1a16e66f4adea1851a292f9630e94262c2eaadaa4bf0c220c6dcd1e3f4a94e20"
+    },
+    "3e": {
+      "file": "shards/3e.json.gz",
+      "bytes": 974834,
+      "uncompressedBytes": 3478412,
+      "positions": 47120,
+      "sha256": "da57a0c78dc465d35434bb0649e580942bd3f766e3b5eebe79775c648f999f11"
+    },
+    "3f": {
+      "file": "shards/3f.json.gz",
+      "bytes": 980728,
+      "uncompressedBytes": 3504327,
+      "positions": 47490,
+      "sha256": "1a8faf7c19abf2e4d7b9c9a6998545d344073dfed53ec8f8ca58b266344e2dfa"
+    },
+    "40": {
+      "file": "shards/40.json.gz",
+      "bytes": 968038,
+      "uncompressedBytes": 3453627,
+      "positions": 46806,
+      "sha256": "eb3fb03280c630ba955673b9b2870ae2e52d26adca74abd9d36287c5081ccc52"
+    },
+    "41": {
+      "file": "shards/41.json.gz",
+      "bytes": 974010,
+      "uncompressedBytes": 3465731,
+      "positions": 46968,
+      "sha256": "58aff036e92fa450586954226a5133022f7d584bcae13c139786a6fe1e2e20a5"
+    },
+    "42": {
+      "file": "shards/42.json.gz",
+      "bytes": 973436,
+      "uncompressedBytes": 3469508,
+      "positions": 47014,
+      "sha256": "846b23510ce5cfa7e276bea5f1b17240a75a8c2f06946fd63e7bef1f807fded7"
+    },
+    "43": {
+      "file": "shards/43.json.gz",
+      "bytes": 978480,
+      "uncompressedBytes": 3495884,
+      "positions": 47337,
+      "sha256": "18ddb6918388cbb4231b4c31f35fded3f28b144c1c84cdee6b12a36b2f4d2640"
+    },
+    "44": {
+      "file": "shards/44.json.gz",
+      "bytes": 972501,
+      "uncompressedBytes": 3472119,
+      "positions": 47055,
+      "sha256": "e8e1debba68d4faa1b543f7d5d0a1848b97b3a87b490b757c5b258bf37513f7e"
+    },
+    "45": {
+      "file": "shards/45.json.gz",
+      "bytes": 978876,
+      "uncompressedBytes": 3484994,
+      "positions": 47228,
+      "sha256": "2e824d8136f8343827cadf2acdd7d3552e00be88457d65f8263981ae359d2f26"
+    },
+    "46": {
+      "file": "shards/46.json.gz",
+      "bytes": 968365,
+      "uncompressedBytes": 3452273,
+      "positions": 46796,
+      "sha256": "4a9f0d664f3257792614baba913e75ab91044614b9e2e5df55901e97f066c2cd"
+    },
+    "47": {
+      "file": "shards/47.json.gz",
+      "bytes": 974532,
+      "uncompressedBytes": 3473417,
+      "positions": 47104,
+      "sha256": "3c9714548ac33ae92db63ba54508b769c5055d7fe02afdf10d616153d1ce4346"
+    },
+    "48": {
+      "file": "shards/48.json.gz",
+      "bytes": 977869,
+      "uncompressedBytes": 3485277,
+      "positions": 47247,
+      "sha256": "14b1560f870ec9cddeed919dd835c55961138ae246bb1bdbc710fbf33af43777"
+    },
+    "49": {
+      "file": "shards/49.json.gz",
+      "bytes": 974088,
+      "uncompressedBytes": 3476657,
+      "positions": 47122,
+      "sha256": "506b1cad9a1e552d98d0bf39b66041a91bb41b27ad48571e16b9bb22bcf81040"
+    },
+    "4a": {
+      "file": "shards/4a.json.gz",
+      "bytes": 973183,
+      "uncompressedBytes": 3476069,
+      "positions": 47145,
+      "sha256": "80cd2e240b7871b796a494c0d5cc415d8d9f111824905cee4cc2a5822571a4d6"
+    },
+    "4b": {
+      "file": "shards/4b.json.gz",
+      "bytes": 982573,
+      "uncompressedBytes": 3504508,
+      "positions": 47491,
+      "sha256": "02a80a9720528eb1f8ca81faa19f5fef903f0746efb1c7ae511c189df65422a9"
+    },
+    "4c": {
+      "file": "shards/4c.json.gz",
+      "bytes": 968932,
+      "uncompressedBytes": 3452954,
+      "positions": 46834,
+      "sha256": "bec8a8a07250a80dda35fe9933327bc4648a731092c671575fe21fa7b737aa95"
+    },
+    "4d": {
+      "file": "shards/4d.json.gz",
+      "bytes": 971321,
+      "uncompressedBytes": 3462081,
+      "positions": 46955,
+      "sha256": "1f1a0786d5ef3035b9ca1cd5b8e076ae285e83ec72bef4c5da6247737ed09991"
+    },
+    "4e": {
+      "file": "shards/4e.json.gz",
+      "bytes": 972845,
+      "uncompressedBytes": 3463605,
+      "positions": 46937,
+      "sha256": "3bd91e98b1c44dfd58a83c0197f0ca40260486b8d18a9723409f8d0b2bc364ab"
+    },
+    "4f": {
+      "file": "shards/4f.json.gz",
+      "bytes": 984718,
+      "uncompressedBytes": 3510729,
+      "positions": 47576,
+      "sha256": "37ec700c6e28f52be556a470b662a773cde5b2f0bed962297f4c9234245057ce"
+    },
+    "50": {
+      "file": "shards/50.json.gz",
+      "bytes": 972662,
+      "uncompressedBytes": 3474999,
+      "positions": 47100,
+      "sha256": "20b707993ccfb5071610a8210e092832d4fc3c7bf145345517fc6168a966e1bc"
+    },
+    "51": {
+      "file": "shards/51.json.gz",
+      "bytes": 974278,
+      "uncompressedBytes": 3472998,
+      "positions": 47139,
+      "sha256": "9fa7b3433ce47a9a9d8e9efef6dfbefa1b232027a6f522e4b8704dcf6ebb6f51"
+    },
+    "52": {
+      "file": "shards/52.json.gz",
+      "bytes": 975784,
+      "uncompressedBytes": 3474905,
+      "positions": 47133,
+      "sha256": "97d22e673655ae99281428723e050d227dc6e8e19b102cbe2f6c80bd6cb99b8d"
+    },
+    "53": {
+      "file": "shards/53.json.gz",
+      "bytes": 981068,
+      "uncompressedBytes": 3498260,
+      "positions": 47415,
+      "sha256": "5b8699978f0ffcabe0fc0b0bbe2f92cfa2edbf794f3b8598d061dbd9ef767a84"
+    },
+    "54": {
+      "file": "shards/54.json.gz",
+      "bytes": 974668,
+      "uncompressedBytes": 3472184,
+      "positions": 47083,
+      "sha256": "3a62437a8c9bf9b035af4c4db20d68e650c714f1b742f3c819c9e828b483d01f"
+    },
+    "55": {
+      "file": "shards/55.json.gz",
+      "bytes": 970813,
+      "uncompressedBytes": 3458814,
+      "positions": 46895,
+      "sha256": "79adfe4eb1020522d3191da9c8948108dc5bed4e1910d557b5021a4fbfc93a67"
+    },
+    "56": {
+      "file": "shards/56.json.gz",
+      "bytes": 972198,
+      "uncompressedBytes": 3467048,
+      "positions": 47002,
+      "sha256": "ece7005a864e81276990661015f78729a76d13bcb08dca45d00967c02b4dc726"
+    },
+    "57": {
+      "file": "shards/57.json.gz",
+      "bytes": 979517,
+      "uncompressedBytes": 3494555,
+      "positions": 47447,
+      "sha256": "00b22095500579a1c0df98a1f49f6a917c44c7b0cd49953806db79fc70f7260c"
+    },
+    "58": {
+      "file": "shards/58.json.gz",
+      "bytes": 975310,
+      "uncompressedBytes": 3481292,
+      "positions": 47188,
+      "sha256": "536eb003c9324f2d88fd8596c0c97b19317d8c12667c8836a24b7fd2eb8ccc3f"
+    },
+    "59": {
+      "file": "shards/59.json.gz",
+      "bytes": 973895,
+      "uncompressedBytes": 3472920,
+      "positions": 47017,
+      "sha256": "9121b44242f6ef8c612c14b255b2f0db2cd6e5ed5ac18e18d79f8a7805fafdf3"
+    },
+    "5a": {
+      "file": "shards/5a.json.gz",
+      "bytes": 976712,
+      "uncompressedBytes": 3482767,
+      "positions": 47254,
+      "sha256": "b3f79bcbb11e7142fe9823f6ed4adbacc3ad84a7e4af5d8c3d7a0f764443d049"
+    },
+    "5b": {
+      "file": "shards/5b.json.gz",
+      "bytes": 975860,
+      "uncompressedBytes": 3483716,
+      "positions": 47195,
+      "sha256": "fd23b4441e4df184b8b510b4060deafb585a001aa23b24055d952e9dee7e9775"
+    },
+    "5c": {
+      "file": "shards/5c.json.gz",
+      "bytes": 969717,
+      "uncompressedBytes": 3453478,
+      "positions": 46828,
+      "sha256": "3ce19cb61374a7216aa3f5934fe78d83bf04c3b873c3fd016685a992056a3bae"
+    },
+    "5d": {
+      "file": "shards/5d.json.gz",
+      "bytes": 975828,
+      "uncompressedBytes": 3483204,
+      "positions": 47176,
+      "sha256": "7e81e6313b6917305e368be39ea3af1decc90bfa76453d43ec1353c0972509eb"
+    },
+    "5e": {
+      "file": "shards/5e.json.gz",
+      "bytes": 966979,
+      "uncompressedBytes": 3448881,
+      "positions": 46721,
+      "sha256": "0a0767df3a2f58fa8c2edcf9f9471c11f38315a6de0a234a1162fea735932a44"
+    },
+    "5f": {
+      "file": "shards/5f.json.gz",
+      "bytes": 972155,
+      "uncompressedBytes": 3460450,
+      "positions": 46869,
+      "sha256": "167f5efeee6ff19e1654b1bc301aacb9c7417dd7ae5c98fd559d7b2222308605"
+    },
+    "60": {
+      "file": "shards/60.json.gz",
+      "bytes": 971143,
+      "uncompressedBytes": 3462477,
+      "positions": 46981,
+      "sha256": "49ec587f88812bee40c9d933815a1e5b3e2a546f34bad99319c10aa2a2e3419d"
+    },
+    "61": {
+      "file": "shards/61.json.gz",
+      "bytes": 973808,
+      "uncompressedBytes": 3473967,
+      "positions": 47165,
+      "sha256": "c97fa56e7ec821583f7d8e992681ae8981664c17ca148a7243ad96280cf1bf2a"
+    },
+    "62": {
+      "file": "shards/62.json.gz",
+      "bytes": 972915,
+      "uncompressedBytes": 3474196,
+      "positions": 47080,
+      "sha256": "35aa0733ddb16ec76f49cd83c13cff6508f84667ee933f89aa1806dacde5c7cb"
+    },
+    "63": {
+      "file": "shards/63.json.gz",
+      "bytes": 974795,
+      "uncompressedBytes": 3476305,
+      "positions": 47155,
+      "sha256": "eb8ca30903c632676ace0e4da535a9d7c5ec2a6760fbdf2e0d0acf5d23f55903"
+    },
+    "64": {
+      "file": "shards/64.json.gz",
+      "bytes": 976348,
+      "uncompressedBytes": 3486674,
+      "positions": 47243,
+      "sha256": "f1a979c1cd8f31615d2211c2b1f034d0b914da0380403d27c2e3e424f8e428df"
+    },
+    "65": {
+      "file": "shards/65.json.gz",
+      "bytes": 974613,
+      "uncompressedBytes": 3470506,
+      "positions": 47096,
+      "sha256": "51601061e406a93af33dbf41bc281050843c6cd6288020632b1b5a8a39b1c58e"
+    },
+    "66": {
+      "file": "shards/66.json.gz",
+      "bytes": 979051,
+      "uncompressedBytes": 3486259,
+      "positions": 47274,
+      "sha256": "5b3253ab43b918f5bfd3faaf7013f7a66a808ccb7b4d9698c4a527886b6e25d3"
+    },
+    "67": {
+      "file": "shards/67.json.gz",
+      "bytes": 979116,
+      "uncompressedBytes": 3483681,
+      "positions": 47309,
+      "sha256": "33670a8c1e393c9dfb1be970f153c73bc7c2e8f8c078b4216057d2ef454057a7"
+    },
+    "68": {
+      "file": "shards/68.json.gz",
+      "bytes": 973593,
+      "uncompressedBytes": 3470580,
+      "positions": 47033,
+      "sha256": "440bfcd66594f3f7daad494c70150c45b0d9f72616e26636bb4cb6774adc0bab"
+    },
+    "69": {
+      "file": "shards/69.json.gz",
+      "bytes": 975874,
+      "uncompressedBytes": 3482915,
+      "positions": 47194,
+      "sha256": "b0b0921d2921e371eb097d5979185a561b787b83e153efe9b1b37ecb8c261499"
+    },
+    "6a": {
+      "file": "shards/6a.json.gz",
+      "bytes": 977024,
+      "uncompressedBytes": 3489474,
+      "positions": 47296,
+      "sha256": "ff04498fc52e30f1d30cc84c85fafbf0e41f3908433870db8b4c91b6df19ea3e"
+    },
+    "6b": {
+      "file": "shards/6b.json.gz",
+      "bytes": 978359,
+      "uncompressedBytes": 3490787,
+      "positions": 47291,
+      "sha256": "dbf25fbab98e5d53c42d6b5e12974a414e224b00d329cc79f535e653d903e451"
+    },
+    "6c": {
+      "file": "shards/6c.json.gz",
+      "bytes": 975237,
+      "uncompressedBytes": 3476630,
+      "positions": 47114,
+      "sha256": "04fa37a1867b8479a34b0556f6cf22985ad96de38b0c3008c73de4fa964f8f6d"
+    },
+    "6d": {
+      "file": "shards/6d.json.gz",
+      "bytes": 976321,
+      "uncompressedBytes": 3483987,
+      "positions": 47217,
+      "sha256": "c8d73e2e24f9462ffab8ba65880cad1df8c185c6cd821f5e307537f86c915a40"
+    },
+    "6e": {
+      "file": "shards/6e.json.gz",
+      "bytes": 978929,
+      "uncompressedBytes": 3487780,
+      "positions": 47275,
+      "sha256": "78d9cb4609e741c4fe370274eab513e6d5648e6f697752aae8c79eadbf9e9027"
+    },
+    "6f": {
+      "file": "shards/6f.json.gz",
+      "bytes": 973788,
+      "uncompressedBytes": 3471820,
+      "positions": 47091,
+      "sha256": "af18bb11a0268408b9f3619be15b5d846b8f48d45504fcefe4990cd40f067411"
+    },
+    "70": {
+      "file": "shards/70.json.gz",
+      "bytes": 969042,
+      "uncompressedBytes": 3453645,
+      "positions": 46869,
+      "sha256": "35d06243d3a4da1a5c41551be2f5b9a142d49c62bd7a747a0db41b6dffe6d2ef"
+    },
+    "71": {
+      "file": "shards/71.json.gz",
+      "bytes": 970918,
+      "uncompressedBytes": 3462824,
+      "positions": 46961,
+      "sha256": "6dca544d8258ef677775701241cdf85703d57f24c1b10a652575c5d9ac68bae8"
+    },
+    "72": {
+      "file": "shards/72.json.gz",
+      "bytes": 971027,
+      "uncompressedBytes": 3462657,
+      "positions": 46949,
+      "sha256": "26dff9a3791fa79bd731794df15b189668e1724fa64dd8dfaf2c6f16354a096b"
+    },
+    "73": {
+      "file": "shards/73.json.gz",
+      "bytes": 970997,
+      "uncompressedBytes": 3460789,
+      "positions": 46942,
+      "sha256": "72d27936d7bb322d4dd7392cad3754e39ee033917778072f2ad1be037a721bcc"
+    },
+    "74": {
+      "file": "shards/74.json.gz",
+      "bytes": 970407,
+      "uncompressedBytes": 3461320,
+      "positions": 46936,
+      "sha256": "5edf469a15fafd61ab76ad1bc7d4593e042a4fd7def7ef7bb03239b551d33344"
+    },
+    "75": {
+      "file": "shards/75.json.gz",
+      "bytes": 967461,
+      "uncompressedBytes": 3446442,
+      "positions": 46738,
+      "sha256": "17f36fcd62c39c70873cf3d71497bc4f72c26b27327473c3839d6be0e62fb672"
+    },
+    "76": {
+      "file": "shards/76.json.gz",
+      "bytes": 970155,
+      "uncompressedBytes": 3450262,
+      "positions": 46821,
+      "sha256": "3be110fa93fdf5c143dcaf897237182345fa36b4f1f7637553594fec026636c6"
+    },
+    "77": {
+      "file": "shards/77.json.gz",
+      "bytes": 974836,
+      "uncompressedBytes": 3478632,
+      "positions": 47178,
+      "sha256": "081db6e3299f101cceec3e929f2567a79f5882692ebb4a380d37728cd72e4dab"
+    },
+    "78": {
+      "file": "shards/78.json.gz",
+      "bytes": 976753,
+      "uncompressedBytes": 3485231,
+      "positions": 47254,
+      "sha256": "bc5d8765927f846176cb358103addae82e1e08c8000c5a37c16b28970425b6e7"
+    },
+    "79": {
+      "file": "shards/79.json.gz",
+      "bytes": 975865,
+      "uncompressedBytes": 3476119,
+      "positions": 47129,
+      "sha256": "40ad350e18d23a63095c3d0b4ef592fc0392b51d41b0ecc29047a83137b672cb"
+    },
+    "7a": {
+      "file": "shards/7a.json.gz",
+      "bytes": 966633,
+      "uncompressedBytes": 3445438,
+      "positions": 46703,
+      "sha256": "369163cc59909321d6f5fc8bf62319ea388986f24b7e9220c8f8a1fc30fe0fe5"
+    },
+    "7b": {
+      "file": "shards/7b.json.gz",
+      "bytes": 970313,
+      "uncompressedBytes": 3467110,
+      "positions": 47001,
+      "sha256": "cf63a51fbc02aaa5b18aa07cddd9c8a084cab58ad5e01bcdb96506f6248f0f7b"
+    },
+    "7c": {
+      "file": "shards/7c.json.gz",
+      "bytes": 971898,
+      "uncompressedBytes": 3465059,
+      "positions": 46970,
+      "sha256": "32376cc53680b5c32010c864f1fd8ea2716fca8d3edd947ce1ab3563edcc780f"
+    },
+    "7d": {
+      "file": "shards/7d.json.gz",
+      "bytes": 966834,
+      "uncompressedBytes": 3446445,
+      "positions": 46749,
+      "sha256": "380641cd8732b9a1e28d6e1a31a247a86b55244da79113ed52a7ca09b9de46db"
+    },
+    "7e": {
+      "file": "shards/7e.json.gz",
+      "bytes": 973344,
+      "uncompressedBytes": 3471060,
+      "positions": 47112,
+      "sha256": "a23d627ab4d6b7cdc98a3f929a5a3e9c641ec2f60253690ca21567f332054ca8"
+    },
+    "7f": {
+      "file": "shards/7f.json.gz",
+      "bytes": 969822,
+      "uncompressedBytes": 3463321,
+      "positions": 46951,
+      "sha256": "798fa52bf1f8e84ea764ea1347d49e52eee8d1c05195e1bc40d6ec93c6162681"
+    },
+    "80": {
+      "file": "shards/80.json.gz",
+      "bytes": 974021,
+      "uncompressedBytes": 3472323,
+      "positions": 47112,
+      "sha256": "8ecb66644cec7f69dc37eb4a2dbb2fd49399f1d332142b4097f37e0f056b06c6"
+    },
+    "81": {
+      "file": "shards/81.json.gz",
+      "bytes": 976649,
+      "uncompressedBytes": 3484510,
+      "positions": 47205,
+      "sha256": "0088d585f238059209871a23725410ab8d10b4484b3c55b0a891fc6fd8365f75"
+    },
+    "82": {
+      "file": "shards/82.json.gz",
+      "bytes": 975296,
+      "uncompressedBytes": 3480322,
+      "positions": 47145,
+      "sha256": "ae4bbc099776142964a1563bd094e4ac923dfc08dcf2b6fea2d0dc73cb8d1574"
+    },
+    "83": {
+      "file": "shards/83.json.gz",
+      "bytes": 971679,
+      "uncompressedBytes": 3460065,
+      "positions": 46925,
+      "sha256": "ef4ea32000158f714e72b5a228fc55b74af01d887e7315ff62fcf1487067aeec"
+    },
+    "84": {
+      "file": "shards/84.json.gz",
+      "bytes": 971800,
+      "uncompressedBytes": 3460586,
+      "positions": 46914,
+      "sha256": "78d4cc7c8cf2f52209391877219d796cb904f87d8fe09960a532a200575d985e"
+    },
+    "85": {
+      "file": "shards/85.json.gz",
+      "bytes": 972439,
+      "uncompressedBytes": 3463524,
+      "positions": 47010,
+      "sha256": "7faf5796344699c67b4960070df6c19daf992639a63afe962504e5b51c8705dd"
+    },
+    "86": {
+      "file": "shards/86.json.gz",
+      "bytes": 973403,
+      "uncompressedBytes": 3467408,
+      "positions": 47006,
+      "sha256": "a250fbbadb7e833c5bf16aa94f8f21725ceef6ddbbc91c48e9ac60a568b655d1"
+    },
+    "87": {
+      "file": "shards/87.json.gz",
+      "bytes": 969472,
+      "uncompressedBytes": 3454892,
+      "positions": 46811,
+      "sha256": "7c52fa8125a545e93703befab5e20630a32fa4cc196bc5d08fcf1d82682fd3f1"
+    },
+    "88": {
+      "file": "shards/88.json.gz",
+      "bytes": 968171,
+      "uncompressedBytes": 3450643,
+      "positions": 46827,
+      "sha256": "bd24a0927d358a664444dd7951ec5b2421a2a1c5cce42421941e9e3e5262c857"
+    },
+    "89": {
+      "file": "shards/89.json.gz",
+      "bytes": 975490,
+      "uncompressedBytes": 3477807,
+      "positions": 47183,
+      "sha256": "cae5de25a8d291c467f7f4a51628912328fb7e270321371672a9204550ae29c7"
+    },
+    "8a": {
+      "file": "shards/8a.json.gz",
+      "bytes": 978445,
+      "uncompressedBytes": 3487016,
+      "positions": 47222,
+      "sha256": "09090b74936cae73035de57c89137fd5f81d8e5dec1023330aec3e68f8274219"
+    },
+    "8b": {
+      "file": "shards/8b.json.gz",
+      "bytes": 974954,
+      "uncompressedBytes": 3478748,
+      "positions": 47158,
+      "sha256": "c7f3a8f4efc58b60499db76ac20c23a66ec524803a253dfa9f859436f38fda9d"
+    },
+    "8c": {
+      "file": "shards/8c.json.gz",
+      "bytes": 977314,
+      "uncompressedBytes": 3486137,
+      "positions": 47302,
+      "sha256": "fed9415b00459300099c32b8851f3ae7b59b3fe137c97f5c8e2868fcb12bc91b"
+    },
+    "8d": {
+      "file": "shards/8d.json.gz",
+      "bytes": 968803,
+      "uncompressedBytes": 3453460,
+      "positions": 46879,
+      "sha256": "ace44c3b03e557da46ce94eab193d8b4145102e2d2237dd035ef146ef81c2584"
+    },
+    "8e": {
+      "file": "shards/8e.json.gz",
+      "bytes": 973509,
+      "uncompressedBytes": 3474365,
+      "positions": 47114,
+      "sha256": "a8fb86e415127a3a762756c95bfd2a2afe5c81bb4386c53860ddf1b8d8996bdc"
+    },
+    "8f": {
+      "file": "shards/8f.json.gz",
+      "bytes": 965618,
+      "uncompressedBytes": 3448975,
+      "positions": 46693,
+      "sha256": "73d2ca2f4e3e0be7f78d1c0adced763f9b346473b9cb071b1d1ef28286ef0397"
+    },
+    "90": {
+      "file": "shards/90.json.gz",
+      "bytes": 979749,
+      "uncompressedBytes": 3490090,
+      "positions": 47291,
+      "sha256": "bcf48aa9074437187cd13a4ebd9cee3c79569137e9907e5e6cc6c4ceaf96d609"
+    },
+    "91": {
+      "file": "shards/91.json.gz",
+      "bytes": 977075,
+      "uncompressedBytes": 3482595,
+      "positions": 47224,
+      "sha256": "abf885b856108fc801186f958e9c22824c2e02c1df96a7b4b7de041b9f6cf469"
+    },
+    "92": {
+      "file": "shards/92.json.gz",
+      "bytes": 969663,
+      "uncompressedBytes": 3451221,
+      "positions": 46846,
+      "sha256": "ab3015fcc9afaa7479d2f224304d46ec6c4949c2360472166d556ace80030942"
+    },
+    "93": {
+      "file": "shards/93.json.gz",
+      "bytes": 979663,
+      "uncompressedBytes": 3498329,
+      "positions": 47378,
+      "sha256": "f12dd8fcaf1b8f3393fec1e3e859123c8086ade638ebef637028ba8d76d7f3b9"
+    },
+    "94": {
+      "file": "shards/94.json.gz",
+      "bytes": 973649,
+      "uncompressedBytes": 3469236,
+      "positions": 47053,
+      "sha256": "947ba3db45dd3ac80ef27ce4af15846715a5a5f68a78fbe4d96e4d3695a807ea"
+    },
+    "95": {
+      "file": "shards/95.json.gz",
+      "bytes": 974470,
+      "uncompressedBytes": 3468136,
+      "positions": 47061,
+      "sha256": "ff267c8a73434e06ccc520ac4f94a932e4b57a17784a2bf3f1de7149beb347a6"
+    },
+    "96": {
+      "file": "shards/96.json.gz",
+      "bytes": 969643,
+      "uncompressedBytes": 3456647,
+      "positions": 46923,
+      "sha256": "a1a4d0a6589a2cd19cec7a8633f4d9719dd27b924df5382ac40902c9f01c3732"
+    },
+    "97": {
+      "file": "shards/97.json.gz",
+      "bytes": 973428,
+      "uncompressedBytes": 3476974,
+      "positions": 47110,
+      "sha256": "90aab29a25fbce32809471ba3a0ef0e52d531bc1e7516079a4c1137c64e0157a"
+    },
+    "98": {
+      "file": "shards/98.json.gz",
+      "bytes": 967912,
+      "uncompressedBytes": 3456266,
+      "positions": 46904,
+      "sha256": "f079dc7beef761328452ae019d9c042f53d3c4c03767c5e23ea59d77aac7eeaf"
+    },
+    "99": {
+      "file": "shards/99.json.gz",
+      "bytes": 978768,
+      "uncompressedBytes": 3486770,
+      "positions": 47249,
+      "sha256": "2496e64f4c1e8d3b7bf690316f025243111e88b838472548b3c2779a33af37bb"
+    },
+    "9a": {
+      "file": "shards/9a.json.gz",
+      "bytes": 977828,
+      "uncompressedBytes": 3485032,
+      "positions": 47287,
+      "sha256": "115d2539501cae524190be0ceee87b1998028af03fd2ad6be4e6f4ebb677ddeb"
+    },
+    "9b": {
+      "file": "shards/9b.json.gz",
+      "bytes": 969458,
+      "uncompressedBytes": 3460622,
+      "positions": 46934,
+      "sha256": "32d996214749b2997e1112f26dfdd74921919efec7f1833b7d9a7a316a2a0126"
+    },
+    "9c": {
+      "file": "shards/9c.json.gz",
+      "bytes": 972222,
+      "uncompressedBytes": 3467950,
+      "positions": 47001,
+      "sha256": "ba682a3ce01ba97e5bd07ef50e4abfb70eb00a7efd8382009039593ac295cb1a"
+    },
+    "9d": {
+      "file": "shards/9d.json.gz",
+      "bytes": 978908,
+      "uncompressedBytes": 3491972,
+      "positions": 47321,
+      "sha256": "9a79f45c076bae7df8e84500dbff5cc4184c3090ef8bda87972bb2e52221fa4c"
+    },
+    "9e": {
+      "file": "shards/9e.json.gz",
+      "bytes": 969267,
+      "uncompressedBytes": 3453417,
+      "positions": 46845,
+      "sha256": "d5a060fe7481f9fc97612aeb36ca84d8234def4881fe2ddf7bdf170ead083718"
+    },
+    "9f": {
+      "file": "shards/9f.json.gz",
+      "bytes": 967208,
+      "uncompressedBytes": 3449170,
+      "positions": 46780,
+      "sha256": "571f5579a70fbfc785f2bbf4baf56f2a24a459fb8810f1ce2ade5b4249e5d24a"
+    },
+    "a0": {
+      "file": "shards/a0.json.gz",
+      "bytes": 978971,
+      "uncompressedBytes": 3493632,
+      "positions": 47339,
+      "sha256": "b203c261753c245980f4d722441dde738be961340a127c241dd2496ea6aca4a9"
+    },
+    "a1": {
+      "file": "shards/a1.json.gz",
+      "bytes": 978314,
+      "uncompressedBytes": 3490193,
+      "positions": 47368,
+      "sha256": "e29cb43de01455517f245786facd9cbc15fd3ac0975f58af609ae6346fa2e43c"
+    },
+    "a2": {
+      "file": "shards/a2.json.gz",
+      "bytes": 977223,
+      "uncompressedBytes": 3484532,
+      "positions": 47257,
+      "sha256": "929067fc4c21a1ac1e950d78b559cb284cad90a07852c0c6d7eb09adbb973193"
+    },
+    "a3": {
+      "file": "shards/a3.json.gz",
+      "bytes": 976184,
+      "uncompressedBytes": 3479797,
+      "positions": 47182,
+      "sha256": "b698d01f5a69bb0b7fe64c4e1d696647e047c03f77b092f08afb16a0af7b81f9"
+    },
+    "a4": {
+      "file": "shards/a4.json.gz",
+      "bytes": 972848,
+      "uncompressedBytes": 3469985,
+      "positions": 47031,
+      "sha256": "78ef48928e87f4cc159d8a7df9e9cd92f35b9639a1829b0de085da137977c7a9"
+    },
+    "a5": {
+      "file": "shards/a5.json.gz",
+      "bytes": 974163,
+      "uncompressedBytes": 3474257,
+      "positions": 47099,
+      "sha256": "2b1f35e9e8d840249064c7625c5bf68b03b9ccc87da4f78c3c33530690451c66"
+    },
+    "a6": {
+      "file": "shards/a6.json.gz",
+      "bytes": 973898,
+      "uncompressedBytes": 3473457,
+      "positions": 47073,
+      "sha256": "a3179b9f4e1d4be3a97a6e911f9047d9ecab2554d5e3f243f6e160882972728f"
+    },
+    "a7": {
+      "file": "shards/a7.json.gz",
+      "bytes": 977352,
+      "uncompressedBytes": 3485991,
+      "positions": 47264,
+      "sha256": "a25fb65fb7276f58427e8c0d20d01c15c380c1cbceaa32bb4911eab5e6274f88"
+    },
+    "a8": {
+      "file": "shards/a8.json.gz",
+      "bytes": 977106,
+      "uncompressedBytes": 3485106,
+      "positions": 47203,
+      "sha256": "98062f1f0d76f1d54f4510a9ca3525e282be4c9a63244e2e4ada05e91cffb361"
+    },
+    "a9": {
+      "file": "shards/a9.json.gz",
+      "bytes": 974661,
+      "uncompressedBytes": 3471078,
+      "positions": 47114,
+      "sha256": "3c280b36723f8890c540c9e50ecc1752e185324b20cbaa6a99d3e0973aa69903"
+    },
+    "aa": {
+      "file": "shards/aa.json.gz",
+      "bytes": 975430,
+      "uncompressedBytes": 3484673,
+      "positions": 47244,
+      "sha256": "7d3fd36e682d2d2b49e6bc1f69979d454f54a8da1956f10b6256fef36bddc307"
+    },
+    "ab": {
+      "file": "shards/ab.json.gz",
+      "bytes": 974156,
+      "uncompressedBytes": 3472478,
+      "positions": 47069,
+      "sha256": "e1d777cce282ab6e845522114cd1ccdb5a92aa0669cbf0fe5e2c0dbf32eafcce"
+    },
+    "ac": {
+      "file": "shards/ac.json.gz",
+      "bytes": 973611,
+      "uncompressedBytes": 3475090,
+      "positions": 47066,
+      "sha256": "e655455c3037cffc712edb7ec419db4baa4dc8d0b504f4cd8083798817d7133d"
+    },
+    "ad": {
+      "file": "shards/ad.json.gz",
+      "bytes": 976965,
+      "uncompressedBytes": 3482766,
+      "positions": 47203,
+      "sha256": "f42d5a48c3eecca4e5d19621fcaba6b444c1e6200ddf2e7ffdb868bd8e6e1101"
+    },
+    "ae": {
+      "file": "shards/ae.json.gz",
+      "bytes": 970034,
+      "uncompressedBytes": 3460666,
+      "positions": 46934,
+      "sha256": "a4940ce8044f9fbe45a6c209ea72692de170078b8227bb59522cc5ebf4a752c2"
+    },
+    "af": {
+      "file": "shards/af.json.gz",
+      "bytes": 972159,
+      "uncompressedBytes": 3463440,
+      "positions": 47022,
+      "sha256": "ee7594873dfc833217dc8a5fc78e79c1744d6bc48b4b7efb1142e74171efef36"
+    },
+    "b0": {
+      "file": "shards/b0.json.gz",
+      "bytes": 971212,
+      "uncompressedBytes": 3458320,
+      "positions": 46885,
+      "sha256": "6efd178cd42a042f682d284e8ed9484761708eea4c462134855c4dd7cab06728"
+    },
+    "b1": {
+      "file": "shards/b1.json.gz",
+      "bytes": 975731,
+      "uncompressedBytes": 3477369,
+      "positions": 47253,
+      "sha256": "92f2c6b32ecf01105066139f8e8bcd42010cb877383d3fb8dd1ebe1c7f6d0a80"
+    },
+    "b2": {
+      "file": "shards/b2.json.gz",
+      "bytes": 967894,
+      "uncompressedBytes": 3458974,
+      "positions": 46865,
+      "sha256": "09476b0c46ffd769fcbeb88db2de17bede466717247ea081522a944ff09c4ef5"
+    },
+    "b3": {
+      "file": "shards/b3.json.gz",
+      "bytes": 967123,
+      "uncompressedBytes": 3449720,
+      "positions": 46740,
+      "sha256": "9ba877d9d4367b6864210961c251c58e009189d57201806955fd9398fdc4c811"
+    },
+    "b4": {
+      "file": "shards/b4.json.gz",
+      "bytes": 976453,
+      "uncompressedBytes": 3476584,
+      "positions": 47175,
+      "sha256": "bf322614094644c8a10db126d03f221fac0f14ec6fe9315a22fca519ccbbe684"
+    },
+    "b5": {
+      "file": "shards/b5.json.gz",
+      "bytes": 973720,
+      "uncompressedBytes": 3475236,
+      "positions": 47109,
+      "sha256": "2744107d57d21d0b249334ef625ba32640975c549d4406c6c4be9a1dcb6e9e97"
+    },
+    "b6": {
+      "file": "shards/b6.json.gz",
+      "bytes": 972557,
+      "uncompressedBytes": 3462536,
+      "positions": 46992,
+      "sha256": "f58f744cd423ed005f0bcb5ca4d1589ae4c6ac6c5a35e03c6757ec8b0b4b5f1b"
+    },
+    "b7": {
+      "file": "shards/b7.json.gz",
+      "bytes": 975173,
+      "uncompressedBytes": 3478215,
+      "positions": 47189,
+      "sha256": "4d95b91f008b13bfd887e1426f1bcd3ceb678c6c05c9ba58caac5c87c5e8ade2"
+    },
+    "b8": {
+      "file": "shards/b8.json.gz",
+      "bytes": 966627,
+      "uncompressedBytes": 3454794,
+      "positions": 46858,
+      "sha256": "155e94e42a01ac829508738cc7b040bdb4f0d286293c208e1da9272eea091961"
+    },
+    "b9": {
+      "file": "shards/b9.json.gz",
+      "bytes": 968275,
+      "uncompressedBytes": 3455147,
+      "positions": 46859,
+      "sha256": "e422dda4086947b0d6e11fe814a6aea81cb5d58fd86dfcc5fdc14902ea952824"
+    },
+    "ba": {
+      "file": "shards/ba.json.gz",
+      "bytes": 974816,
+      "uncompressedBytes": 3482589,
+      "positions": 47172,
+      "sha256": "bf38a317b3a4f5cdc809b3bb97250a625af3c1e8139a40d52e63453d867ff12e"
+    },
+    "bb": {
+      "file": "shards/bb.json.gz",
+      "bytes": 973486,
+      "uncompressedBytes": 3466270,
+      "positions": 47011,
+      "sha256": "fe37499e93bbac20620e1904b5dfe52f22f3665c9a8280e3c80343307bdba762"
+    },
+    "bc": {
+      "file": "shards/bc.json.gz",
+      "bytes": 977093,
+      "uncompressedBytes": 3485690,
+      "positions": 47305,
+      "sha256": "14c7b00e50a95ac1fa62b0551ea08318fea652edb0cf4ebdf71e1da21b583a1c"
+    },
+    "bd": {
+      "file": "shards/bd.json.gz",
+      "bytes": 970568,
+      "uncompressedBytes": 3455869,
+      "positions": 46867,
+      "sha256": "30f8e4530820546882b3f02c4afccd6e35d56751da9054ca3c96b11588a930f9"
+    },
+    "be": {
+      "file": "shards/be.json.gz",
+      "bytes": 970895,
+      "uncompressedBytes": 3456419,
+      "positions": 46880,
+      "sha256": "20cba9d166d25d9c9516cbc50493136a8669ea19bae6317f916dd1eacb8dda44"
+    },
+    "bf": {
+      "file": "shards/bf.json.gz",
+      "bytes": 971003,
+      "uncompressedBytes": 3463777,
+      "positions": 46998,
+      "sha256": "1e8a459143e3d42352060f50da75272b736cff0ba91340efdd8fbfff472d2e8e"
+    },
+    "c0": {
+      "file": "shards/c0.json.gz",
+      "bytes": 967814,
+      "uncompressedBytes": 3449057,
+      "positions": 46833,
+      "sha256": "a765414d1304c3f78dfac18a2f2acb65a3094096b1b5e17b22482ce5b4a9fde7"
+    },
+    "c1": {
+      "file": "shards/c1.json.gz",
+      "bytes": 978966,
+      "uncompressedBytes": 3490504,
+      "positions": 47303,
+      "sha256": "4d51409770cb6c07b6b6add04097f2f6471ab4b67a6008d36e8f32c3db5a704c"
+    },
+    "c2": {
+      "file": "shards/c2.json.gz",
+      "bytes": 967516,
+      "uncompressedBytes": 3448848,
+      "positions": 46797,
+      "sha256": "5ba1cd82f2196cf5a50cf4fe6f8b4ed57492989040f1c7fab9c55174863e51e3"
+    },
+    "c3": {
+      "file": "shards/c3.json.gz",
+      "bytes": 972470,
+      "uncompressedBytes": 3467887,
+      "positions": 47004,
+      "sha256": "1028a458a82cbc653b211b6500038235d12b232ff8c5f24e363abd7b8026423d"
+    },
+    "c4": {
+      "file": "shards/c4.json.gz",
+      "bytes": 974670,
+      "uncompressedBytes": 3475765,
+      "positions": 47067,
+      "sha256": "70a0f2c7631d7c32ccb29cbf6a2101921c1e495451a72eff39d67caab2e4cf4d"
+    },
+    "c5": {
+      "file": "shards/c5.json.gz",
+      "bytes": 970743,
+      "uncompressedBytes": 3459429,
+      "positions": 46987,
+      "sha256": "5c4d7e8758dbfeb8fc02331aeb6a52f5332faa20a18b27a3c0e0951ea7a76df5"
+    },
+    "c6": {
+      "file": "shards/c6.json.gz",
+      "bytes": 975867,
+      "uncompressedBytes": 3481361,
+      "positions": 47214,
+      "sha256": "8fe63b29756a94f10e738583227a13fe8a08261386cce84f56d4cb6743ed1a38"
+    },
+    "c7": {
+      "file": "shards/c7.json.gz",
+      "bytes": 963966,
+      "uncompressedBytes": 3441190,
+      "positions": 46658,
+      "sha256": "b342a2ff0ee1c77618d5079dc78fc3bb8bd9f8275fdd5bb13b639e77592a9978"
+    },
+    "c8": {
+      "file": "shards/c8.json.gz",
+      "bytes": 972096,
+      "uncompressedBytes": 3464497,
+      "positions": 46951,
+      "sha256": "c7b46c6725c7b884b8cbada2dfe4ee39baa3eee0e819c007990bdf4fd6941a65"
+    },
+    "c9": {
+      "file": "shards/c9.json.gz",
+      "bytes": 978866,
+      "uncompressedBytes": 3493367,
+      "positions": 47385,
+      "sha256": "9544f7eea58c030dfccfdb5cc84d447c5159e6bef4edd31537a3b3192c682e5c"
+    },
+    "ca": {
+      "file": "shards/ca.json.gz",
+      "bytes": 973831,
+      "uncompressedBytes": 3471891,
+      "positions": 47059,
+      "sha256": "822a2ba3a79e094b85b78f12990dd9982947f84fb17e85edf669b65e8b9bc7d6"
+    },
+    "cb": {
+      "file": "shards/cb.json.gz",
+      "bytes": 972791,
+      "uncompressedBytes": 3465896,
+      "positions": 46977,
+      "sha256": "c001bcc25b170e060c2e9a4c241e972c22419e861ac9c5d0d3440bf5fc3929ef"
+    },
+    "cc": {
+      "file": "shards/cc.json.gz",
+      "bytes": 974476,
+      "uncompressedBytes": 3475069,
+      "positions": 47131,
+      "sha256": "3093d4c61ad8c015c21feedbed3d4ba5bdbf229beda3c10c5fe68a391731928b"
+    },
+    "cd": {
+      "file": "shards/cd.json.gz",
+      "bytes": 970019,
+      "uncompressedBytes": 3457316,
+      "positions": 46877,
+      "sha256": "34815054aa58cf0c2483cc4177f568f400d574db96869d4498d4de168174368b"
+    },
+    "ce": {
+      "file": "shards/ce.json.gz",
+      "bytes": 971604,
+      "uncompressedBytes": 3466956,
+      "positions": 47051,
+      "sha256": "1dc4789e0125beba60ff8408abb6ab25fc5459c84b2b4fa15df211ec52b0bb87"
+    },
+    "cf": {
+      "file": "shards/cf.json.gz",
+      "bytes": 968472,
+      "uncompressedBytes": 3456461,
+      "positions": 46860,
+      "sha256": "e595c1d73947cbccd1c792467780a92bb1afaeab2aab7aeb8323d2567100c341"
+    },
+    "d0": {
+      "file": "shards/d0.json.gz",
+      "bytes": 978857,
+      "uncompressedBytes": 3488781,
+      "positions": 47284,
+      "sha256": "66fed0381c8a4b52f171564bbf0c7e89134438b7d63498ac92bc950cf150f8d0"
+    },
+    "d1": {
+      "file": "shards/d1.json.gz",
+      "bytes": 976055,
+      "uncompressedBytes": 3485692,
+      "positions": 47211,
+      "sha256": "de27c22e9bf3978978ccded2501cd6facfa38f4abf41e30873b53f49bfcffeac"
+    },
+    "d2": {
+      "file": "shards/d2.json.gz",
+      "bytes": 975415,
+      "uncompressedBytes": 3479010,
+      "positions": 47123,
+      "sha256": "c8c2ffda9ecf40d964aa32262b92e162dc806aa6ba5d6aa767896ecd311594a3"
+    },
+    "d3": {
+      "file": "shards/d3.json.gz",
+      "bytes": 973004,
+      "uncompressedBytes": 3470695,
+      "positions": 47090,
+      "sha256": "70573db937dee39b109cd082c93ccbead03a0b9df0cfc6967c334528a9ce0dd9"
+    },
+    "d4": {
+      "file": "shards/d4.json.gz",
+      "bytes": 971619,
+      "uncompressedBytes": 3461629,
+      "positions": 46900,
+      "sha256": "39b89ac6bb6eae9b6a6179ed889a6efbe224c84c358e932f662a7fc81cbba3fd"
+    },
+    "d5": {
+      "file": "shards/d5.json.gz",
+      "bytes": 974636,
+      "uncompressedBytes": 3475497,
+      "positions": 47146,
+      "sha256": "0fc68227ab452ba2cd6763385caea3188297e91d41910942fe6db83ce8f16dd7"
+    },
+    "d6": {
+      "file": "shards/d6.json.gz",
+      "bytes": 981989,
+      "uncompressedBytes": 3501013,
+      "positions": 47447,
+      "sha256": "72dfe14bf830f786657b564c9ac3f0ff76e0e80722a928b77713f4df11383cb9"
+    },
+    "d7": {
+      "file": "shards/d7.json.gz",
+      "bytes": 978174,
+      "uncompressedBytes": 3486335,
+      "positions": 47272,
+      "sha256": "39d3e3ff9b2b71544a2cc04819de4987e5dc9e058c34c2accefb595c46870617"
+    },
+    "d8": {
+      "file": "shards/d8.json.gz",
+      "bytes": 976688,
+      "uncompressedBytes": 3479082,
+      "positions": 47200,
+      "sha256": "efdc4ecd98a4438a8aa154de8b1cc77a87cbdcc28bb91805b2c2533774cd6cd1"
+    },
+    "d9": {
+      "file": "shards/d9.json.gz",
+      "bytes": 966401,
+      "uncompressedBytes": 3444537,
+      "positions": 46704,
+      "sha256": "28ff8d731461d87d22c24fafc41040aae480d91abfbb62dceb05f24b52aa79b2"
+    },
+    "da": {
+      "file": "shards/da.json.gz",
+      "bytes": 977109,
+      "uncompressedBytes": 3492286,
+      "positions": 47382,
+      "sha256": "76dd7a930ad58013324dbd55de71e9036b6ac0176d3972baead2c5659dbaa353"
+    },
+    "db": {
+      "file": "shards/db.json.gz",
+      "bytes": 974023,
+      "uncompressedBytes": 3463711,
+      "positions": 47073,
+      "sha256": "2d804ade839bdd16aa4d22fe93ce27a6c92e14c3005f93ff694f57752487fbed"
+    },
+    "dc": {
+      "file": "shards/dc.json.gz",
+      "bytes": 965715,
+      "uncompressedBytes": 3440782,
+      "positions": 46714,
+      "sha256": "7bc25f76341cee67b73cb6a2b4ff08dede4de936d78887096a0fa7a97e815e06"
+    },
+    "dd": {
+      "file": "shards/dd.json.gz",
+      "bytes": 970203,
+      "uncompressedBytes": 3461201,
+      "positions": 46910,
+      "sha256": "ad59935870f3ffd914be6d180674bf8a2c93c1ea0dc10b03aa2a53278ab1d8e4"
+    },
+    "de": {
+      "file": "shards/de.json.gz",
+      "bytes": 967989,
+      "uncompressedBytes": 3447102,
+      "positions": 46764,
+      "sha256": "7caa8a0c0791fc6f49e47f144239ee464af4ec1120391a3634dafa16cad2cf37"
+    },
+    "df": {
+      "file": "shards/df.json.gz",
+      "bytes": 968111,
+      "uncompressedBytes": 3447055,
+      "positions": 46832,
+      "sha256": "5e2a3d80572e59d3d223d7a4db99985bc6540fd5e138d555659ff3592a8cfed1"
+    },
+    "e0": {
+      "file": "shards/e0.json.gz",
+      "bytes": 977022,
+      "uncompressedBytes": 3487713,
+      "positions": 47256,
+      "sha256": "cbefdc0dff98e0f3c48129783e91f849c55b79f4e74b9d229bed6009df7a72ef"
+    },
+    "e1": {
+      "file": "shards/e1.json.gz",
+      "bytes": 983791,
+      "uncompressedBytes": 3511792,
+      "positions": 47655,
+      "sha256": "e3fa33914d43ce40dc0f5d5baac766168412945163a88427e74e9d0dedaed6d2"
+    },
+    "e2": {
+      "file": "shards/e2.json.gz",
+      "bytes": 981876,
+      "uncompressedBytes": 3499701,
+      "positions": 47395,
+      "sha256": "7526189eeb0e621a82ff0e91cb01f980b1c4dbc2e57939d38637eb36abf5dd74"
+    },
+    "e3": {
+      "file": "shards/e3.json.gz",
+      "bytes": 967934,
+      "uncompressedBytes": 3457264,
+      "positions": 46842,
+      "sha256": "7660234f0f7aa17c3abdcbac290de74b40ad696b7840489e0912eaf8c627bd42"
+    },
+    "e4": {
+      "file": "shards/e4.json.gz",
+      "bytes": 972183,
+      "uncompressedBytes": 3464942,
+      "positions": 46922,
+      "sha256": "418e26f4e44d7f8a39e75e97316febd9a53dd049c340a5456cb71fecdcc3b3cc"
+    },
+    "e5": {
+      "file": "shards/e5.json.gz",
+      "bytes": 973435,
+      "uncompressedBytes": 3473378,
+      "positions": 47052,
+      "sha256": "9793583cf73bafaa636b0310ebae759e675e23506cb336b9d561ef7ed04e8d5e"
+    },
+    "e6": {
+      "file": "shards/e6.json.gz",
+      "bytes": 976740,
+      "uncompressedBytes": 3483288,
+      "positions": 47239,
+      "sha256": "6f63399bf6795e9041443c45dc3b7f1a2bed113e36f447303e931b0bfde75ae8"
+    },
+    "e7": {
+      "file": "shards/e7.json.gz",
+      "bytes": 975604,
+      "uncompressedBytes": 3476502,
+      "positions": 47134,
+      "sha256": "4c9a49cb8ae104844e5debf1c70598d2441d18beb3ea3335ef9046b80e2d0d87"
+    },
+    "e8": {
+      "file": "shards/e8.json.gz",
+      "bytes": 964746,
+      "uncompressedBytes": 3439118,
+      "positions": 46612,
+      "sha256": "ae4d32f41a5a0f875b61aca1d6c621a73323d2b34f506cc86242bb4186b6b73a"
+    },
+    "e9": {
+      "file": "shards/e9.json.gz",
+      "bytes": 976995,
+      "uncompressedBytes": 3487902,
+      "positions": 47282,
+      "sha256": "16a45e567deb58468cefe74a0059ba733f254ce3c51a1f96743df3768a1f98c1"
+    },
+    "ea": {
+      "file": "shards/ea.json.gz",
+      "bytes": 975864,
+      "uncompressedBytes": 3473583,
+      "positions": 47154,
+      "sha256": "0a4c85a1cb53945f56b4c768178d86dc2fd8fccc288947566990b99a84aba61c"
+    },
+    "eb": {
+      "file": "shards/eb.json.gz",
+      "bytes": 973081,
+      "uncompressedBytes": 3471115,
+      "positions": 47030,
+      "sha256": "281c7e696b9f083199169cf927095d96d13c9b82a5ef640203f97fd3a7da971a"
+    },
+    "ec": {
+      "file": "shards/ec.json.gz",
+      "bytes": 971923,
+      "uncompressedBytes": 3462386,
+      "positions": 46919,
+      "sha256": "0a52a9289981e0ba81a45efd9135ee6941745998cc7702ce6962cc86de186c87"
+    },
+    "ed": {
+      "file": "shards/ed.json.gz",
+      "bytes": 969561,
+      "uncompressedBytes": 3454452,
+      "positions": 46843,
+      "sha256": "b3c7904026f609a3b1f437065ebac4fbfb4c46d9e2ecaf74d7dca2c42a085c36"
+    },
+    "ee": {
+      "file": "shards/ee.json.gz",
+      "bytes": 964166,
+      "uncompressedBytes": 3434099,
+      "positions": 46514,
+      "sha256": "55ddbb4f5763f4c4fc0c165ec6b46faab80296f1e6919e59c13e7c0d81d4b422"
+    },
+    "ef": {
+      "file": "shards/ef.json.gz",
+      "bytes": 976556,
+      "uncompressedBytes": 3477739,
+      "positions": 47137,
+      "sha256": "2b515d5611d88f5b919558028cad0115cdc166b5651ac663e2a0504ad491bb90"
+    },
+    "f0": {
+      "file": "shards/f0.json.gz",
+      "bytes": 972764,
+      "uncompressedBytes": 3460443,
+      "positions": 46945,
+      "sha256": "032f9c1f0709c0bd1004e6ae9fbd0eb13021cf05dd753b200d9d1658ca292d40"
+    },
+    "f1": {
+      "file": "shards/f1.json.gz",
+      "bytes": 977153,
+      "uncompressedBytes": 3488238,
+      "positions": 47300,
+      "sha256": "541104717fcf0968b0e85cebb7a736e1cc7d93d084cca0f4f71c513b2ddc093f"
+    },
+    "f2": {
+      "file": "shards/f2.json.gz",
+      "bytes": 975373,
+      "uncompressedBytes": 3474338,
+      "positions": 47110,
+      "sha256": "c104f286178b82e28f5a1c6b9b7d0b5d4db0670604b4ebb822eff0214d529bf1"
+    },
+    "f3": {
+      "file": "shards/f3.json.gz",
+      "bytes": 979865,
+      "uncompressedBytes": 3493636,
+      "positions": 47369,
+      "sha256": "336a1cd137defdb3ea014785038d7200b6998f263b7bd19e9492a85ed8d65e1e"
+    },
+    "f4": {
+      "file": "shards/f4.json.gz",
+      "bytes": 971788,
+      "uncompressedBytes": 3468840,
+      "positions": 47002,
+      "sha256": "dc516a37e2aa13f4ee40dfe1445af6923c276f589a7ef7065e5ddfac8cf5afa1"
+    },
+    "f5": {
+      "file": "shards/f5.json.gz",
+      "bytes": 970085,
+      "uncompressedBytes": 3458222,
+      "positions": 46925,
+      "sha256": "9e34d9da71ce8ca70c837f41e1895128cfe5d4f6031092603f7b918ec44d1638"
+    },
+    "f6": {
+      "file": "shards/f6.json.gz",
+      "bytes": 969364,
+      "uncompressedBytes": 3455102,
+      "positions": 46882,
+      "sha256": "8be73c27c7c7b4b5881acf6205f5af5971777f906396a7a46d1bd8c77a2c32b8"
+    },
+    "f7": {
+      "file": "shards/f7.json.gz",
+      "bytes": 976816,
+      "uncompressedBytes": 3475555,
+      "positions": 47129,
+      "sha256": "24f11c063e38670aeea6caf33710bc3ef8fa9e119ea9c55cb39a62fc6958dddc"
+    },
+    "f8": {
+      "file": "shards/f8.json.gz",
+      "bytes": 969497,
+      "uncompressedBytes": 3455436,
+      "positions": 46858,
+      "sha256": "a87b3efbf5799950c87b56d912f97c8eefdd5b2a3fa76f46588defaa05d2fd27"
+    },
+    "f9": {
+      "file": "shards/f9.json.gz",
+      "bytes": 969469,
+      "uncompressedBytes": 3458918,
+      "positions": 46896,
+      "sha256": "f0ba4393c16aab7bf82194236694288af5e1797ebc1a7ee27a3f8dd3b741b55d"
+    },
+    "fa": {
+      "file": "shards/fa.json.gz",
+      "bytes": 977634,
+      "uncompressedBytes": 3479654,
+      "positions": 47107,
+      "sha256": "fe045d21ef1258035196d33c0464106847a36fcb43f834d262a4b463546990ee"
+    },
+    "fb": {
+      "file": "shards/fb.json.gz",
+      "bytes": 968703,
+      "uncompressedBytes": 3455053,
+      "positions": 46853,
+      "sha256": "0bbe2d7139796be5ed92fbafee91bdc18649ceefd7bc7dff8d139f006c76800a"
+    },
+    "fc": {
+      "file": "shards/fc.json.gz",
+      "bytes": 975136,
+      "uncompressedBytes": 3474759,
+      "positions": 47172,
+      "sha256": "f2a72cddda8a59134b11aed0c4396ded07dfcc7b814274db7e930522937da464"
+    },
+    "fd": {
+      "file": "shards/fd.json.gz",
+      "bytes": 980948,
+      "uncompressedBytes": 3495730,
+      "positions": 47399,
+      "sha256": "d94a14901cb38aece5a337d671dae73f32ff0bd86a44e42cdfea263449f347cb"
+    },
+    "fe": {
+      "file": "shards/fe.json.gz",
+      "bytes": 970805,
+      "uncompressedBytes": 3461290,
+      "positions": 46942,
+      "sha256": "c2af5446941e21584e86ab68129e7529abcec2abba218de66f1d9b5200a8ae59"
+    },
+    "ff": {
+      "file": "shards/ff.json.gz",
+      "bytes": 972083,
+      "uncompressedBytes": 3469036,
+      "positions": 47043,
+      "sha256": "6c0ef809294a8d5d5307a52427cd1829c25ac8c0a2539422602237140acb09cd"
+    }
+  },
+  "notes": [
+    "Counts are observed moves, not calibrated Elo, engine evaluations or proof of player identity.",
+    "Repeated positions within a game count as separate observations.",
+    "Rating cohorts describe the source Lichess population, not app level ratings.",
+    "All legally valid CSV rows, including flagged low-clock rows, are retained; Stockfish bounds every recommendation.",
+    "This is an exact-position count dictionary, not a trained Maia neural network."
+  ]
+}

@@ -1,0 +1,28 @@
+OPENING DATA FOR PION ADAPTIVE
+
+Source: https://github.com/lichess-org/chess-openings
+Commit: 3ba6b20d31b2e6125cb0e6a2e792f400717d9d39
+License: CC0-1.0 (see OPENINGS-LICENSE.txt)
+Lines: 3865; unique positions: 5515; transitions: 8125; maximum indexed ply: 24.
+These are theory transitions, not human move frequencies.
+
+The local human-pattern selector is an original heuristic. It does not bundle
+a Maia neural network or claim calibrated human imitation accuracy.
+Research details and source links are in the patch research folder.
+
+EMPIRICAL GAME CORPUS
+Sources: PGN Mentor Hikaru player archive; Chess.com public monthly archives
+of official Hikaru; CSSLab Maia KDD research CSV derived from Lichess games.
+URLs, snapshots and checksums: game-corpus/manifest.json.
+Accepted Nakamura records: 73226; own move observations: 3170624.
+Human source game IDs: 159921; valid observations: 11288275.
+Unique empirical positions: 12047233; transitions: 12354018.
+Underlying Lichess game data: CC0, https://database.lichess.org/.
+RARE BUT SUCCESSFUL MOVES (rare-moves.js)
+Source: lichess.org open database, standard rated games 2014-07 to 2014-10, CC0.
+Games read: 4172407; used: 4071778; repeated positions examined (first 20 moves
+per side): 513834. Kept: 98643 moves in 50884 positions, each played in at most
+20% of games there and scoring about as well as the usual choice or better.
+
+No Maia neural model weights or Chess.com UI/assets are bundled.
+Pion is not affiliated with Hikaru Nakamura, Chess.com or the Maia project.
