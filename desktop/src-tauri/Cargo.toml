@@ -1,0 +1,22 @@
+[package]
+name = "pion"
+version = "1.0.0"
+description = "Pion chess trainer"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# The website is mostly compressed data already, so Tauri's own compression is off.
+[dependencies]
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "zip"] }
+
+[profile.release]
+panic = "abort"
+strip = true

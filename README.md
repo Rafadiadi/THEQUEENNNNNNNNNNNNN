@@ -123,3 +123,17 @@ Photo/screenshot board recognition is not included in this version.
 ## Papan 3D
 
 `dist/board3d.js` menggambar papan WebGL dengan three.js 0.188 (`dist/vendor/three.min.js`, dibundel dengan esbuild hanya untuk kelas yang dipakai). Bentuk bidak dibuat lewat kode, tanpa file model. Papan 2D tetap menjadi sumber interaksi keyboard dan pembaca layar, serta dipakai otomatis jika WebGL tidak tersedia. Pilihan tampilan disimpan di `pion-board-view`.
+
+## Windows app
+
+`desktop/` packs the same `dist/` website into a Tauri app that works offline. Build it with Rust and Node:
+
+```
+cd desktop
+npm install
+npm run build
+```
+
+`TAURI_SIGNING_PRIVATE_KEY` (path of the updater key) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (empty) must be set. The key is not in this repository; without it, installed apps reject updates. The app was built with the `x86_64-pc-windows-gnullvm` toolchain, llvm-mingw and `RUSTFLAGS=-C target-feature=+crt-static`; that target needs `WebView2Loader.dll` beside the program, so the file is bundled.
+
+On start the app reads `latest.json` from the newest GitHub release and asks before it installs an update. To publish one, raise `version` in `desktop/src-tauri/tauri.conf.json`, build, and attach the installer and a `latest.json` with the contents of the `.sig` file to the release.

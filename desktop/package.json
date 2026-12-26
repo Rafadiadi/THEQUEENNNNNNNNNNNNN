@@ -1,0 +1,7 @@
+{
+  "name": "pion-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "@tauri-apps/cli": "2.13.1" }
+}

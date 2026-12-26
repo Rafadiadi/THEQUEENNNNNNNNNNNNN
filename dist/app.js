@@ -11,6 +11,7 @@ import { gameCorpus } from './game-corpus.js';
 import { SacrificeJudge, isBrilliant, sacrificeFinder } from './sacrifice.js';
 import { chooseTal } from './tal.js';
 import { WildBot, WildMemory, wildCorpus, wildSearch } from './wild-bot.js';
+import { Settings, setupSettings } from './settings.js';
 const $ = id => document.getElementById(id);
 const engineNames = { reckless: 'Reckless', obsidian: 'Obsidian' };
 let savedEngine = null;
@@ -23,7 +24,8 @@ const wildBot = new WildBot({ memory: new WildMemory(browserStorage, 'pion-wild-
 let game = new Chess(), human = 'w', orientation = 'w', playMode = 'bot', selected = null, position = 0;
 let busy = false, ended = false, analyzing = false, analysis = null, evaluations = [], gameToken = 0, pendingPromotion = null;
 let dragState = null, suppressClick = false, droppedByHand = false;
-let sound = false, audio = null, customInitial = false;
+const settings = new Settings(browserStorage);
+let audio = null, customInitial = false;
 let hintsEnabled = true;
 let view3d = null, view3dLoading = null, shownPosition = null;
 const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -108,7 +110,7 @@ function renderBoard() {
     if(hint && (hint.move.from===square || hint.move.to===square)) button.classList.add('suggested');
     if(piece?.type==='k'&&piece.color===view.turn()&&view.isCheck())button.classList.add('check');
     if(piece) { const img=document.createElement('img');img.src=`pieces/${piece.color}${piece.type.toUpperCase()}.svg`;img.alt='';img.draggable=false;button.append(img); }
-    if(legal.some(m=>m.to===square)) {const dot=document.createElement('span');dot.className=piece?'capture-dot':'dot';button.append(dot);}
+    if(settings.showMoves&&legal.some(m=>m.to===square)) {const dot=document.createElement('span');dot.className=piece?'capture-dot':'dot';button.append(dot);}
     if(col===0){const label=document.createElement('span');label.className='rank';label.textContent=rank;button.append(label);}
     if(row===7){const label=document.createElement('span');label.className='file';label.textContent=String.fromCharCode(97+file);button.append(label);}
     button.addEventListener('pointerdown',event=>startDrag(square,button,event));
@@ -124,7 +126,7 @@ function renderBoard() {
   view3d?.update({
     fen:view.fen(),ply:position,orientation,selected,mate:view.isCheckmate(),
     last:last&&{from:last.from,to:last.to,promotion:last.promotion,captureSquare:last.isEnPassant?.()?last.to[0]+last.from[1]:last.to},
-    targets:legal.map(move=>({square:move.to,capture:Boolean(move.captured)})),
+    targets:!settings.showMoves?[]:legal.map(move=>({square:move.to,capture:Boolean(move.captured)})),
     check:view.isCheck()?view.findPiece({type:'k',color:view.turn()})[0]:null,
     hint:hint&&{from:hint.move.from,to:hint.move.to},
     canMove:square=>canInteractBoard()&&position===history().length&&Boolean(square)&&(game.get(square)?.color===game.turn()||legal.some(move=>move.to===square)),
@@ -294,6 +296,7 @@ async function celebrateBrilliant() {
   if(position===index+1)showBrilliant(move);
 }
 function showBrilliant(move) {
+  if(!settings.celebrate)return;
   document.querySelector('.brilliant-banner')?.remove();
   const own=move.color===human,who=playMode==='manual'?colorName(move.color):own?'Kamu':engineName();
   const banner=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('span');
@@ -309,13 +312,13 @@ function showBrilliant(move) {
   playFanfare();
 }
 function playFanfare() {
-  if(!sound||!audio)return;
-  try{[659,831,988,1319].forEach((pitch,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+i*.09;osc.type='triangle';osc.frequency.value=pitch;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.09,at+.02);gain.gain.exponentialRampToValueAtTime(.001,at+.5);osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.5);});}catch{}
+  if(!settings.sound||!audio)return;
+  try{[659,831,988,1319].forEach((pitch,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+i*.09;osc.type='triangle';osc.frequency.value=pitch;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,.0018*settings.volume),at+.02);gain.gain.exponentialRampToValueAtTime(.001,at+.5);osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.5);});}catch{}
 }
 function navigate(index) {position=Math.max(0,Math.min(history().length,index));selected=null;render();}
 function playTone(capture=false) {
-  if(!sound)return;
-  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(capture?330:540,audio.currentTime);gain.gain.setValueAtTime(.08,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.1);}catch{}
+  if(!settings.sound)return;
+  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(capture?330:540,audio.currentTime);gain.gain.setValueAtTime(Math.max(.0011,.0016*settings.volume),audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.1);}catch{}
 }
 function canInteractBoard() {
   return !busy && !ended && !analyzing && (playMode !== 'bot' || engine.ready) && controlsTurn() && !game.isGameOver();
@@ -323,6 +326,7 @@ function canInteractBoard() {
 function tryPlayMove(from, to) {
   const candidates = game.moves({ square: from, verbose: true }).filter(m => m.to === to);
   if (!candidates.length) return false;
+  if (settings.autoQueen && candidates.some(m => m.promotion)) { makeHumanMove({ from, to, promotion: 'q' }); return true; }
   if (candidates.some(m => m.promotion)) {
     pendingPromotion = { from, to };
     $('promotionChoices').replaceChildren();
@@ -585,7 +589,15 @@ $('hintStyle').onchange=()=>{const v=$('hintStyle').value;hintStyle=['objective'
 $('favorBottom').onchange=()=>{favorBottom=$('favorBottom').checked;sidePolicyRevision++;try{localStorage.setItem('pion-favor-bottom',String(favorBottom));}catch{}coach.clear();render();refreshHint();};
 $('selectHintBtn').onclick=()=>{const hint=currentHint();if(!hint)return;selected=hint.move.from;renderBoard();$('board').querySelector(`[data-square="${hint.move.from}"]`)?.focus();};
 $('retryHintBtn').onclick=()=>refreshHint();
-$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Matikan suara langkah':'Aktifkan suara langkah');playTone();};
+function renderSound() {$('soundBtn').setAttribute('aria-pressed',String(settings.sound));$('soundBtn').setAttribute('aria-label',settings.sound?'Matikan suara langkah':'Aktifkan suara langkah');}
+$('soundBtn').onclick=()=>{settings.set('sound',!settings.sound);renderSound();playTone();};
+renderSound();
+setupSettings({
+  settings, storage: browserStorage, invoke: window.__TAURI__?.core?.invoke, currentView: () => boardView, onView: chooseBoardView,
+  onChange: name => { renderSound(); if(name==='sound'||name==='volume')playTone(); else renderBoard(); },
+  forgetLines: () => { coach.lineMemory.played.clear(); coach.lineMemory.save(); },
+  reload: () => window.location.reload(),
+});
 $('firstBtn').onclick=()=>navigate(0);$('prevBtn').onclick=()=>navigate(position-1);$('nextBtn').onclick=()=>navigate(position+1);$('lastBtn').onclick=()=>navigate(history().length);
 $('analyzeBtn').onclick=requestAnalysis;$('reviewStart').onclick=requestAnalysis;$('confirmAnalyze').onclick=()=>{$('endDialog').close();analyzeGame();};
 $('exportBtn').onclick=()=>{
