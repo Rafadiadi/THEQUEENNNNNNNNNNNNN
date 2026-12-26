@@ -1,10 +1,10 @@
 # Pion — Chess Lab
 
-A static desktop-first chess trainer in Indonesian. Includes Reckless WebAssembly, chess.js legal move validation, a maximum-strength bot opponent, a full-control mode for both colors, automatic live move recommendations with board arrows, FEN/PGN import, PGN export, local session persistence, and post-game analysis with estimated accuracy.
+A static desktop-first chess trainer in Indonesian. Includes five WebAssembly engines (Reckless, Stockfish, PlentyChess, Obsidian and Leela Chess Zero), chess.js legal move validation, a maximum-strength bot opponent, a full-control mode for both colors, automatic live move recommendations with board arrows, FEN/PGN import, PGN export, local session persistence, and post-game analysis with estimated accuracy.
 
 ## Buka tanpa ChatGPT
 
-Aplikasi ini adalah web mandiri. Semua aturan catur, engine Reckless, dan analisis berjalan langsung di browser. Tidak membutuhkan akun ChatGPT, API key, database, atau backend.
+Aplikasi ini adalah web mandiri. Semua aturan catur, engine, dan analisis berjalan langsung di browser. Tidak membutuhkan akun ChatGPT, API key, database, atau backend.
 
 ### Main online
 
@@ -66,13 +66,7 @@ The mode picker can change the current session without resetting the board. Swit
 
 Recommendations use the `sacrifice-coach` profile and aim for an average accuracy in the eighties (`dist/pace.js`). The coach grades the moves really played with its own searches; when the average runs above the target it recommends a weaker move, names it as deliberate and shows the engine's move. It never does so when the result would leave the player clearly worse. A deeper search looks for wins first: a forced mate it finds is always played, and with an advantage of five pawns or more the advised move is searched again and must keep at least four. Smaller advantages may be given back. Sacrifices within 100 centipawns of the best move get two deeper searches (`SacrificeJudge` in `dist/sacrifice.js`, up to three candidates per position); a confirmed one is always advised. The same judge checks real sacrifices played by either side and triggers the Brilliant animation. The Sacrifice bot keeps its own blunder-prone profile.
 
-Sacrifice recommendations also read the game corpus (12 million position observations) and `rare-moves.js` (from 4 million games). A rarely chosen move that scores well gets a lift, a commonly played one a smaller lift; both rank below Tal's own book and only reorder moves within the evaluation budget. The coach draws at random among those moves, better ones more often: up to 90 centipawns below the best in equal or better positions, 25 when behind. Lines played in the first 40 plies of earlier games are remembered in the browser (`pion-sacrifice-lines`) and become less likely. The ordinary, slightly inaccurate choices prefer moves found in real games. The explanation shows how often the move was played. Few positions after the opening occur in the data, so later moves rest on the engine and Tal's style. The Sacrifice bot does not use this data. Every sacrifice within reach is checked with two deeper searches (`SacrificeJudge` in `dist/sacrifice.js`) and always advised when it holds. The same check runs after each move by either side and starts the Brilliant animation (`celebrate` in `dist/board3d.js`).
-
-### Tak terduga (`dist/wild-bot.js`)
-
-The bot blunders often, at irregular intervals and in changing moods (reckless, sloppy, quirky, quiet, focused). It concentrates when losing, so it can still win. Openings are drawn from the bundled theory lines and real-game positions, avoiding lines it already used. `dist/data/rare-moves.js` adds 98,643 anomalous moves in 50,884 positions, extracted from 4.2 million Lichess games: rarely played, yet scoring as well as the usual choice. It adapts: mistakes become rarer as the game goes on, against an accurate opponent, and after games it lost or drew; wins relax it, so it stays beatable. This memory stays in the browser (`pion-wild-bot`, `pion-wild-coach`). It looks for sacrifices (`dist/sacrifice.js`): sound ones are usually played, speculative ones sometimes, and it errs less right afterwards. The review marks sound sacrifices by either side as "Brilliant !!"; this is the app's own rule, not Chess.com's. In won endings it searches deeper and limits slips to ones that keep the win. As a bot level it ignores "Utamakan warna di bawah" because it sets its own strength. As a recommendation level it ignores the playing style, and the explanation marks every deliberate mistake and names the engine's move.
-
-`node tests/wild-check.mjs` checks the behaviour; `node tests/wild-arena.mjs [games] [opponentSkill]` plays real games against reduced-strength Reckless.
+Sacrifice recommendations also read the game corpus (12 million position observations) and `dist/data/rare-moves.js`: 98,643 moves in 50,884 positions, extracted from 4.2 million Lichess games, that are rarely played yet score as well as the usual choice. A rarely chosen move that scores well gets a lift, a commonly played one a smaller lift; both rank below Tal's own book and only reorder moves within the evaluation budget. The coach draws at random among those moves, better ones more often: up to 90 centipawns below the best in equal or better positions, 25 when behind. Lines played in the first 40 plies of earlier games are remembered in the browser (`pion-sacrifice-lines`) and become less likely. The ordinary, slightly inaccurate choices prefer moves found in real games. The explanation shows how often the move was played. Few positions after the opening occur in the data, so later moves rest on the engine and Tal's style. The Sacrifice bot does not use this data. Every sacrifice within reach is checked with two deeper searches (`SacrificeJudge` in `dist/sacrifice.js`) and always advised when it holds. The same check runs after each move by either side and starts the Brilliant animation (`celebrate` in `dist/board3d.js`).
 
 ## Live recommendations
 
@@ -112,7 +106,15 @@ wasm-bindgen target/wasm32-unknown-unknown/release/reckless.wasm --target web --
 wasm-opt -O3 pkg/reckless_bg.wasm -o reckless-8d7d1dd.wasm   # plus --enable-* for the features used
 ```
 
-Obsidian, GPLv3: https://github.com/gab8192/Obsidian/tree/720614a61ed6201037516d555f0bd2f7e5aeae3c . `dist/vendor/obsidian/obsidian-source.tar.gz` holds the exact modified source and `build-wasm.sh` (emscripten, single-threaded). Its network is `net89perm.bin` from gab8192/Obsidian-nets. The buttons beside the app name switch engines; the choice is stored in `pion-engine`.
+Obsidian, GPLv3: https://github.com/gab8192/Obsidian/tree/720614a61ed6201037516d555f0bd2f7e5aeae3c . `dist/vendor/obsidian/obsidian-source.tar.gz` holds the exact modified source and `build-wasm.sh` (emscripten, single-threaded). Its network is `net89perm.bin` from gab8192/Obsidian-nets.
+
+Stockfish 19, GPLv3: the full-network single-threaded web build 19.0.2 from https://github.com/nmrugg/stockfish.js/tree/v19.0.2 . `dist/vendor/stockfish/stockfish-source.tar.gz` holds that source; `make-module.py` turns its script into a module. The network is `nn-1a298aa575a0.nnue` from https://tests.stockfishchess.org/nns .
+
+PlentyChess 8.0.0, GPLv3: https://github.com/Yoshie2000/PlentyChess/tree/b-v8.0.0 . `dist/vendor/plentychess/plentychess-source.tar.gz` holds the exact modified source and `build-wasm.sh`. The search runs inside the calling thread. Its network is `0178r` from https://github.com/Yoshie2000/PlentyNetworks/releases .
+
+Leela Chess Zero 0.32.1, GPLv3: https://github.com/LeelaChessZero/lc0/tree/v0.32.1 . `dist/vendor/lc0/lc0-source.tar.gz` holds the exact modified source and `build-wasm.sh` (Eigen backend; search and watchdog take turns in one thread). Leela is made for graphics cards: the recommended network reaches about 13 positions per second here, so the build uses the small 128x10 network 744706 from https://storage.lczero.org/files/networks-contrib/ , which reaches about 140. It searches far fewer positions than the other four and misses long mates more often.
+
+`dist/engines.js` lists the engines offered in Settings; the choice is stored in `pion-engine`. Each engine has a `worker.js` with its file and exact size, which `tests/engine-cli.mjs` checks. `PACE` in `dist/pace.js` keeps the Sacrifice accuracy of the engines close together.
 
 The application source is licensed GPLv3, see LICENSE.
 

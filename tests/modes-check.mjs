@@ -17,6 +17,8 @@ URL.createObjectURL = blob => { exportBlob = blob; return 'blob:pion-test'; };
 URL.revokeObjectURL = () => {};
 localStorage.setItem('pion-hints-enabled', 'false');
 localStorage.setItem('pion-hint-level', '0');
+// A level that no longer exists must fall back to a real one.
+localStorage.setItem('pion-bot-level', 'wild');
 // These checks cover ordinary strength settings, not the weakened top side.
 localStorage.setItem('pion-favor-bottom', 'false');
 // An old saved game must now face a maximum-strength bot as well.
@@ -26,7 +28,9 @@ const requests = [], requestedSkills = [];
 const { Engine } = await import('../dist/engine.js');
 const search = Engine.prototype.search;
 Engine.prototype.search = function (fen, options = {}) { requestedSkills.push(options.skill ?? 20); return search.call(this, fen, options); };
+const workers = [];
 globalThis.Worker = class {
+  constructor(url) { workers.push(String(url).match(/vendor\/(\w+)\/worker/)[1]); }
   postMessage(command) {
     if (command === 'uci') queueMicrotask(() => this.onmessage?.({ data: 'uciok' }));
     else if (command === 'isready') queueMicrotask(() => this.onmessage?.({ data: 'readyok' }));
@@ -243,6 +247,21 @@ const toggle = (id, value) => { $(id).checked = value; $(id).dispatchEvent(new d
 $('settingsBtn').click();
 assert.ok($('settingsDialog').hasAttribute('open'));
 assert.equal($('appSettings').hidden, true, 'update settings belong to the Windows app');
+// The engine is chosen here, and only here.
+const { ENGINES } = await import('../dist/engines.js');
+const radios = [...document.querySelectorAll('[name=engine]')];
+assert.deepEqual(radios.map(radio => radio.value), Object.keys(ENGINES));
+assert.equal(document.querySelector('.header [name=engine], .header [data-engine]'), null);
+assert.equal(radios.find(radio => radio.checked).value, 'reckless');
+assert.equal(document.querySelectorAll('option[value="wild"]').length, 0);
+const pick = async name => { const radio = radios.find(item => item.value === name); assert.equal(radio.disabled, false); radio.checked = true; radio.dispatchEvent(new dom.window.Event('change')); await flush(); };
+// A second choice while the first is still loading wins.
+radios.find(item => item.value === 'lc0').onchange(); await pick('stockfish');
+assert.equal(workers.at(-1), 'stockfish');
+assert.equal(localStorage.getItem('pion-engine'), 'stockfish');
+assert.equal($('topPlayerName').textContent, 'Stockfish');
+assert.match($('engineStatus').textContent, /Stockfish siap/);
+await pick('reckless');
 toggle('setSound', true);
 assert.equal($('soundBtn').getAttribute('aria-pressed'), 'true');
 assert.equal($('setVolume').disabled, false);

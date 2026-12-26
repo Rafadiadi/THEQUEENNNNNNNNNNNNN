@@ -109,10 +109,10 @@ export const LEVEL_PROFILES = {
   },
 };
 
-export const VALID_SKILLS = [0, 5, 12, 20, 'adaptive', 'wild', 'sacrifice'];
+export const VALID_SKILLS = [0, 5, 12, 20, 'adaptive', 'sacrifice'];
 
 export function parseSkill(value, fallback = 20) {
-  if (value === 'adaptive' || value === 'wild' || value === 'sacrifice') return value;
+  if (value === 'adaptive' || value === 'sacrifice') return value;
   const numeric = Number(value);
   return [0, 5, 12, 20].includes(numeric) ? numeric : fallback;
 }

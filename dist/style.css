@@ -23,14 +23,6 @@ h1,h2,h3{font-family:var(--display);font-weight:650;line-height:1.2;margin:0}
 .header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
 .brand{display:flex;align-items:center;gap:8px;color:var(--text);font:750 27px/1 var(--display);letter-spacing:-.02em;text-decoration:none}
 .brand-icon{color:var(--accent);font-size:32px}
-.edition{display:flex;gap:2px;margin:0 auto 0 26px}
-.edition button{border:0;padding:10px 24px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);font:700 16px/1.1 var(--display);background:#1b3b40;color:var(--muted);transition:background .15s,color .15s}
-.edition button:hover:not(:disabled){color:var(--text);background:#285257}
-.edition button:focus-visible{outline-offset:-4px;outline-color:#fff}
-.edition button[aria-pressed=true]{opacity:1}
-.edition-reckless[aria-pressed=true],.edition-reckless[aria-pressed=true]:hover{background:var(--accent)!important;color:var(--ink)!important}
-/* Polished volcanic glass, matching the black pieces. */
-.edition-obsidian[aria-pressed=true]{background:linear-gradient(112deg,#17141f 0 30%,#5a5475 31% 40%,#1d1928 41% 70%,#3b3552 71%)!important;color:#fff!important}
 .header nav{display:flex;align-items:center;gap:22px}
 .text-btn{border:0;background:none;color:var(--muted);padding:8px 0;font-size:14px;text-underline-offset:4px}
 .text-btn:hover:not(:disabled){color:var(--text);text-decoration:underline}
@@ -208,7 +200,7 @@ dialog .wide{margin-top:12px}
 }
 @media(max-width:800px){
   body{background-attachment:scroll}
-  .header{height:auto!important;flex-wrap:wrap;gap:10px 14px;padding-block:10px 8px!important}.header .edition{order:3;width:100%;margin:0}.edition button{flex:1}
+  .header{height:auto!important;flex-wrap:wrap;gap:10px 14px;padding-block:10px 8px!important}
   .header{height:58px;padding:0 14px}.header nav{gap:10px}.header .text-btn{font-size:13px}.header .primary{padding:9px 11px;font-size:14px}.header .brand{font-size:23px;gap:5px}
   .workspace{grid-template-columns:minmax(0,1fr);padding:0 12px 20px}
   .board-wrap{--stage:min(calc(100vw - 60px),620px);gap:8px}
@@ -241,7 +233,9 @@ dialog .pref{display:flex;align-items:center;justify-content:space-between;gap:2
 .pref output{color:var(--muted);margin-left:6px}
 .pref select{width:96px}.pref input[type=range]{width:170px;accent-color:var(--accent);cursor:pointer}.pref input:disabled{opacity:.45;cursor:not-allowed}
 .pref .secondary{flex:none;padding:8px 14px;font-size:14px}
-label.pref{cursor:pointer}
+label.pref{cursor:pointer}label.pref:has(input:disabled){cursor:not-allowed}
+.pref input[type=radio]{flex:none;width:22px;height:22px;margin:0 12px;accent-color:var(--accent);cursor:pointer}
+dialog .pref-note{margin:6px 0 0;font-size:13px;min-height:19px}
 .pref input[type=checkbox]{appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:13px;background:var(--well);border:1px solid #5b858b;cursor:pointer;transition:background .15s}
 .pref input[type=checkbox]::before{content:'';display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
 .pref input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}

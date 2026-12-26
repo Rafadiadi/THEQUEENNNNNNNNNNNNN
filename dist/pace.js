@@ -3,8 +3,9 @@ import { moveAccuracy, winPercent } from './analysis.js';
 
 // Recommendations at the Sacrifice level aim for this average accuracy. The
 // review measures it again with another search, so single games still vary.
-// Obsidian's scores lie closer together, so the same slip looks smaller there.
-export const PACE = { target: 75, obsidian: 64 };
+// Engines space their scores differently, so the same slip looks smaller in one
+// than in another; the others were tuned to end up near Reckless.
+export const PACE = { target: 75, obsidian: 64, plentychess: 77, lc0: 58 };
 
 const score = candidate => (candidate.mate > 0 ? 10000 : candidate.mate < 0 ? -10000 : candidate.cp);
 const accuracyOf = (best, after) => moveAccuracy(best, after, 'w').accuracy;

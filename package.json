@@ -4,9 +4,9 @@
   },
   "name": "pion-chess-lab",
   "private": true,
-  "description": "Desktop chess trainer with Reckless and Obsidian",
+  "description": "Desktop chess trainer with five selectable engines",
   "scripts": {
-    "test": "node tests/engine-check.mjs && node tests/engine-check.mjs obsidian && node tests/hints-check.mjs && node tests/draws-check.mjs && node tests/counterplay-check.mjs && node tests/nakamura-check.mjs && node tests/tal-check.mjs && node tests/humanize-check.mjs && node tests/wild-check.mjs && node tests/modes-check.mjs && node tests/board3d-check.mjs",
+    "test": "node tests/engine-check.mjs && node tests/engine-check.mjs stockfish && node tests/engine-check.mjs plentychess && node tests/engine-check.mjs obsidian && node tests/engine-check.mjs lc0 && node tests/hints-check.mjs && node tests/draws-check.mjs && node tests/counterplay-check.mjs && node tests/nakamura-check.mjs && node tests/tal-check.mjs && node tests/humanize-check.mjs && node tests/modes-check.mjs && node tests/board3d-check.mjs",
     "start": "node scripts/serve.mjs"
   },
   "devDependencies": {

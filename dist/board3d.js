@@ -52,10 +52,8 @@ export function matchPieces(before, after, last) {
 
 const place = square => [square.charCodeAt(0) - 97 - 3.5, 4.5 - Number(square[1])];
 
-function boardTexture() {
-  const size = 2048, unit = size / BOARD, edge = (BOARD - 8) / 2 * unit;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+function paintBoard(canvas, name) {
+  const size = canvas.width, unit = size / BOARD, edge = (BOARD - 8) / 2 * unit;
   const c = canvas.getContext('2d');
   c.fillStyle = TILE.frame; c.fillRect(0, 0, size, size);
   for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
@@ -86,12 +84,17 @@ function boardTexture() {
     // Nameplate along the edge, engraved for both sides of the table.
     c.save(); c.fillStyle = TILE.inlay; c.font = `700 ${unit * 0.27}px "Bricolage Grotesque", sans-serif`;
     const y = size - unit * 0.23, middle = size / 2;
-    c.fillText('Reckless', middle - unit * 1.2, y); c.fillText('Obsidian', middle + unit * 1.2, y);
-    const gem = unit * 0.1;
-    for (const x of [middle, middle - unit * 2.3, middle + unit * 2.3]) { c.beginPath(); c.moveTo(x, y - gem * 1.3); c.lineTo(x + gem, y); c.lineTo(x, y + gem * 1.3); c.lineTo(x - gem, y); c.fill(); }
+    c.fillText(name, middle, y);
+    const gem = unit * 0.1, half = c.measureText(name).width / 2 + unit * 0.35;
+    for (const x of [middle - half, middle + half]) { c.beginPath(); c.moveTo(x, y - gem * 1.3); c.lineTo(x + gem, y); c.lineTo(x, y + gem * 1.3); c.lineTo(x - gem, y); c.fill(); }
     c.restore();
     c.restore();
   }
+}
+
+function boardTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 2048;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -204,6 +207,7 @@ export function createBoard3d(container, { reducedMotion = false, onPress, onPic
     return mesh;
   };
   const texture = boardTexture();
+  let plate = null;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const top = flat(new THREE.PlaneGeometry(BOARD, BOARD), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.5 }), 0);
   top.receiveShadow = true; scene.add(top);
@@ -554,6 +558,7 @@ export function createBoard3d(container, { reducedMotion = false, onPress, onPic
       probe.set(x, height, z).project(camera);
       return { x: rect.left + (probe.x + 1) / 2 * rect.width, y: rect.top + (1 - probe.y) / 2 * rect.height };
     },
+    nameplate(name) { if (name !== plate) { plate = name; paintBoard(texture.image, name); texture.needsUpdate = true; invalidate(); } },
     dispose() {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); tweens.clear();
       scene.traverse(object => { object.geometry?.dispose(); object.material?.dispose?.(); });

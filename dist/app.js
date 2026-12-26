@@ -10,17 +10,16 @@ import { chooseAdaptiveMove } from './adaptive-choice.js';
 import { gameCorpus } from './game-corpus.js';
 import { SacrificeJudge, isBrilliant, sacrificeFinder } from './sacrifice.js';
 import { chooseTal } from './tal.js';
-import { WildBot, WildMemory, wildCorpus, wildSearch } from './wild-bot.js';
+import { LineMemory } from './line-memory.js';
+import { ENGINES, knownEngine } from './engines.js';
 import { Settings, setupSettings } from './settings.js';
 const $ = id => document.getElementById(id);
-const engineNames = { reckless: 'Reckless', obsidian: 'Obsidian' };
 let savedEngine = null;
 try { savedEngine = localStorage.getItem('pion-engine'); } catch {}
-const engine = new Engine(Object.hasOwn(engineNames, savedEngine) ? savedEngine : 'reckless');
-const engineName = () => engineNames[engine.name];
+const engine = new Engine(knownEngine(savedEngine));
+const engineName = () => ENGINES[engine.name].label;
 const botTracker = new MistakeTracker();
 const browserStorage = (() => { try { return localStorage; } catch { return null; } })();
-const wildBot = new WildBot({ memory: new WildMemory(browserStorage, 'pion-wild-bot') });
 let game = new Chess(), human = 'w', orientation = 'w', playMode = 'bot', selected = null, position = 0;
 let busy = false, ended = false, analyzing = false, analysis = null, evaluations = [], gameToken = 0, pendingPromotion = null;
 let dragState = null, suppressClick = false, droppedByHand = false;
@@ -45,8 +44,8 @@ try {
 } catch {}
 const judge = new SacrificeJudge(engine);
 const brilliantMoves = new Set();
-const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, wildMemory: new WildMemory(browserStorage, 'pion-wild-coach'), lineMemory: new WildMemory(browserStorage, 'pion-sacrifice-lines') });
-const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],wild:['Tak terduga',6],sacrifice:['Sacrifice',7]};
+const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, lineMemory: new LineMemory(browserStorage) });
+const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],sacrifice:['Sacrifice',6]};
 const pieceNames = {p:'pion',n:'kuda',b:'gajah',r:'benteng',q:'menteri',k:'raja'};
 function history() { return game.history({verbose:true}); }
 function initialFen() { return history()[0]?.before || game.fen(); }
@@ -158,6 +157,7 @@ async function showBoardView(next) {
     const [{createBoard3d}]=await Promise.all([import('./board3d.js'),document.fonts?.load('600 40px "Atkinson Hyperlegible Next"').catch(()=>{}),document.fonts?.load('700 40px "Bricolage Grotesque"').catch(()=>{})]);
     if(boardView!=='3d')return;
     view3d=createBoard3d($('boardSurface'),{reducedMotion,onPick:onSquare,onPress:(square,canvas,event)=>{if(square)startDrag(square,canvas,event);return Boolean(dragState);}});
+    view3d.nameplate(engineName());
     view3d.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(view3d?.canvas===event.target){notify('Tampilan 3D terhenti oleh perangkat. Papan beralih ke 2D.');showBoardView('2d');}});
   })();
   try{await view3dLoading;}
@@ -196,7 +196,7 @@ function render() {
   $('bottomPlayerName').textContent=manual?colorName(orientation):'Kamu';
   $('yourColor').textContent=manual?'Kamu kendalikan':colorName(human);
   $('botLevel').textContent=manual?'Kamu kendalikan':levels[botSkill][0];
-  $('botDetail').textContent=manual?'Mode kontrol penuh':(botSkill===20?'Engine maksimal · tanpa kesalahan sengaja':botSkill==='sacrifice'?'Sacrifice nekat · sering blunder tak terduga':botSkill==='wild'?'Tak terduga · belajar dari tiap partai':botSkill==='adaptive'?'Adaptif · ritme manusia campuran':`Gaya manusia · Level ${levels[botSkill][1]}`);
+  $('botDetail').textContent=manual?'Mode kontrol penuh':(botSkill===20?'Engine maksimal · tanpa kesalahan sengaja':botSkill==='sacrifice'?'Sacrifice nekat · sering blunder tak terduga':botSkill==='adaptive'?'Adaptif · ritme manusia campuran':`Gaya manusia · Level ${levels[botSkill][1]}`);
   $('botLevelSelect').value=String(botSkill);
   $('botLevelSelect').closest('.bot-level-row').hidden=manual;
   $('botLevelSelect').disabled=busy||analyzing;
@@ -240,7 +240,6 @@ function renderHint() {
   $('hintStyleDescription').textContent=hintStyle==='counterattack'?'Dynamic counterattacking player · active defense':hintStyle==='nakamura'?'Opening fleksibel, komplikasi taktis, swindle & endgame praktis.':hintStyle==='petrosian'?'Menutup jalur serangan, menjaga raja, dan memblokade pion bebas.':hintStyle==='tal'?'Mikhail Tal (2.431 partai): opening tajam & pengorbanan intuitif demi serangan raja.':hintStyle==='sabotage-top'?'Saran menyesuaikan sudut pandang papan.':`Prioritas evaluasi posisi ${engineName()}.`;
   if(hintSkill==='adaptive')$('hintStyleDescription').textContent+=' Adaptif memakai pola posisi dan referensi partai nyata.';
   if(hintSkill==='sacrifice')$('hintStyleDescription').textContent='Level Sacrifice: selalu mengambil pengorbanan yang sehat, tidak melepas skakmat atau keunggulan besar, akurasi rata-rata 80-an persen, langkah berganti-ganti tiap partai, dan serius saat tertinggal.';
-  if(hintSkill==='wild')$('hintStyleDescription').textContent='Tak terduga: gaya berganti acak, kadang sengaja salah, dan makin tajam mengikuti lawan. Pilihan gaya main tidak dipakai.';
   $('hintToggle').setAttribute('aria-pressed',String(hintsEnabled));
   $('hintToggle').textContent=hintsEnabled?'Aktif':'Nonaktif';
   $('hintToggle').setAttribute('aria-label',hintsEnabled?'Nonaktifkan rekomendasi langkah':'Aktifkan rekomendasi langkah');
@@ -264,7 +263,7 @@ function renderHint() {
     if(hintStyle==='petrosian')message=`Gaya Petrosian · ${levelLabel}`;
     if(hintStyle==='nakamura')message=`Gaya Nakamura · ${levelLabel}`;
     if(hintStyle==='tal')message=`Gaya Mikhail Tal · ${levelLabel}`;
-    if(hintSkill==='wild'||hintSkill==='sacrifice')message=`Saran level ${levelLabel} untukmu`;
+    if(hintSkill==='sacrifice')message=`Saran level ${levelLabel} untukmu`;
     if(playMode==='manual') message=`Saran untuk ${colorName(game.turn()).toLowerCase()} · ${levelLabel}`;
     if(hint.weakened)message=`Saran untuk ${colorName(game.turn()).toLowerCase()} di atas · Dilemahkan · ${levelLabel}`;
     if($('hintMove').textContent!==hint.move.san&&!reducedMotion)$('hintMove').animate?.([{transform:'rotateX(-90deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -462,18 +461,16 @@ async function playBot() {
     const effectiveSkill=botSkill==='adaptive'?resolveAdaptiveSkill(game.fen(),{ply:history().length,tracker:botTracker}):botSkill;
     const profile=getLevelProfile(effectiveSkill);
     const engineSkill=typeof effectiveSkill==='number'?effectiveSkill:(profile.engineSkill??5);
-    const wild=botSkill==='wild';
     const sacrificeMode=botSkill==='sacrifice';
-    // The unpredictable level sets its own strength; always-worst moves would stop it from winning.
-    const weakened=!wild&&!sacrificeMode&&isWeakenedSide(game.turn(),orientation,{favorBottom});
-    const search=wild?wildSearch(game.fen()):weakened?weakSideSearch(profile):botSkill==='adaptive'?adaptiveSearch(profile,profile.multiPV,{fen:game.fen()}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV:profile.multiPV};
-    const [result,corpus]=await Promise.all([engine.search(game.fen(),{...search,...positionContext()}),wild?wildCorpus(gameCorpus,game.fen()):botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null]);
+    const weakened=!sacrificeMode&&isWeakenedSide(game.turn(),orientation,{favorBottom});
+    const search=weakened?weakSideSearch(profile):botSkill==='adaptive'?adaptiveSearch(profile,profile.multiPV,{fen:game.fen()}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV:profile.multiPV};
+    const [result,corpus]=await Promise.all([engine.search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null]);
     if(token!==gameToken)return;
     if(policyRevision!==sidePolicyRevision){retryPolicy=true;return;}
-    const practical=(wild||botSkill==='adaptive')&&!weakened?practicalCandidates(game.fen(),result,{...positionContext(),maxConcession:effectiveSkill===20?0:60,playForWin:wild}):result;
+    const practical=botSkill==='adaptive'&&!weakened?practicalCandidates(game.fen(),result,{...positionContext(),maxConcession:effectiveSkill===20?0:60,playForWin:false}):result;
     const choose=botSkill==='adaptive'?chooseAdaptiveMove:chooseHumanMove;
     const preferredMove=sacrificeMode?chooseTal(game.fen(),practical,{skill:'sacrifice',ply:history().length}):null;
-    const selectedMove=wild?wildBot.choose(game.fen(),result,practical,{moves:positionContext().moves,corpus}):weakened?chooseWorstMove(game.fen(),result):choose(game.fen(),practical,{skill:effectiveSkill,ply:history().length,...positionContext(),tracker:botTracker,corpus,preferredMove,preferAggressive:sacrificeMode});
+    const selectedMove=weakened?chooseWorstMove(game.fen(),result):choose(game.fen(),practical,{skill:effectiveSkill,ply:history().length,...positionContext(),tracker:botTracker,corpus,preferredMove,preferAggressive:sacrificeMode});
     if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(selectedMove.uci||''))throw new Error('Engine tidak mengembalikan langkah yang valid.');
     const m=selectedMove.uci;const played=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
     position=history().length;playTone(Boolean(played.captured));persist();
@@ -481,7 +478,7 @@ async function playBot() {
   finally{if(token===gameToken){busy=false;render();$('moves').scrollTop=$('moves').scrollHeight;if(!retryPolicy)celebrateBrilliant();if(game.isGameOver())finishAutomatic();else if(retryPolicy)playBot();else refreshHint();}}
 }
 function newGame() {
-  coach.clear();coach.resetTracker();botTracker.reset();wildBot.reset();brilliantMoves.clear();
+  coach.clear();coach.resetTracker();botTracker.reset();brilliantMoves.clear();
   gameToken++;game=new Chess();customInitial=false;playMode=$('newMode').value==='manual'?'manual':'bot';human=$('color').value; if(human==='random')human=Math.random()<.5?'w':'b';orientation=human;
   botSkill=parseSkill($('botDifficulty').value,20);
   hintSkill=parseSkill($('difficulty').value,20);
@@ -507,12 +504,7 @@ function renderNewMode() {
 }
 function switchTab(tab) {$('gamePanel').hidden=tab!=='game';$('reviewPanel').hidden=tab!=='review';$('gameTab').classList.toggle('active',tab==='game');$('reviewTab').classList.toggle('active',tab==='review');}
 function requestAnalysis() {if(!history().length){notify('Mainkan setidaknya satu langkah terlebih dahulu.');return;}if(analysis){switchTab('review');return;}if(ended||game.isGameOver())analyzeGame();else $('endDialog').showModal();}
-function learnFromResult() {
-  const outcome=color=>game.isCheckmate()?(game.turn()===color?'loss':'win'):'draw';
-  if(playMode==='bot'&&botSkill==='wild')wildBot.finish(outcome(human==='w'?'b':'w'));
-  if(hintSkill==='wild'){const own=playMode==='bot'?human:orientation;coach.finishWild(own,outcome(own));}
-}
-function finishAutomatic() {if(ended||analyzing)return;learnFromResult();ended=true;persist();render();if(engine.ready)analyzeGame();}
+function finishAutomatic() {if(ended||analyzing)return;ended=true;persist();render();if(engine.ready)analyzeGame();}
 function resultTitle() {if(game.isCheckmate())return playMode==='manual'?`${colorName(game.turn()==='w'?'b':'w')} menang`:game.turn()===human?`${engineName()} menang`:'Kamu menang';if(game.isDraw())return drawReason(game)?.title || 'Permainan remis';return 'Sesi latihan selesai';}
 function renderDrawReason() {const draw=drawReason(game);$('resultReason').textContent=draw?.explanation || '';$('resultReason').hidden=!draw;}
 function terminalEval(chess) {if(chess.isCheckmate())return {white:chess.turn()==='w'?-100000:100000,depth:0,bestmove:null};if(chess.isDraw())return {white:0,depth:0,bestmove:null};return null;}
@@ -574,7 +566,7 @@ $('newForm').addEventListener('submit',event=>{if(event.submitter?.value==='star
 document.querySelectorAll('.new-trigger').forEach(button=>button.onclick=()=>{$('newMode').value=playMode;$('botDifficulty').value=String(botSkill);$('difficulty').value=String(hintSkill);$('color').value=human;renderNewMode();$('newDialog').showModal();});
 $('newMode').onchange=renderNewMode;
 $('playMode').onchange=()=>changePlayMode($('playMode').value);
-$('botLevelSelect').onchange=()=>{botSkill=parseSkill($('botLevelSelect').value,20);try{localStorage.setItem('pion-bot-level',String(botSkill));}catch{}botTracker.reset();wildBot.reset();render();};
+$('botLevelSelect').onchange=()=>{botSkill=parseSkill($('botLevelSelect').value,20);try{localStorage.setItem('pion-bot-level',String(botSkill));}catch{}botTracker.reset();render();};
 document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 $('gameTab').onclick=()=>switchTab('game');$('reviewTab').onclick=()=>switchTab('review');
 $('helpBtn').onclick=()=>$('helpDialog').showModal();$('aboutBtn').onclick=()=>$('aboutDialog').showModal();
@@ -582,7 +574,7 @@ $('flipBtn').onclick=()=>{orientation=orientation==='w'?'b':'w';sidePolicyRevisi
 $('view3dBtn').onclick=()=>chooseBoardView('3d');$('view2dBtn').onclick=()=>chooseBoardView('2d');
 $('board').addEventListener('focusin',event=>{if(event.target.matches(':focus-visible'))view3d?.focus(event.target.dataset.square);});
 $('board').addEventListener('focusout',()=>view3d?.focus(null));
-$('undoBtn').onclick=()=>{if(busy||ended||analyzing)return;coach.clear();coach.resetTracker();botTracker.reset();wildBot.reset();game.undo();if(playMode==='bot'&&game.turn()!==human&&history().length)game.undo();position=history().length;selected=null;persist();render();playBot();};
+$('undoBtn').onclick=()=>{if(busy||ended||analyzing)return;coach.clear();coach.resetTracker();botTracker.reset();game.undo();if(playMode==='bot'&&game.turn()!==human&&history().length)game.undo();position=history().length;selected=null;persist();render();playBot();};
 $('hintToggle').onclick=()=>{hintsEnabled=!hintsEnabled;try{localStorage.setItem('pion-hints-enabled',String(hintsEnabled));}catch{}coach.clear();renderBoard();renderHint();refreshHint();};
 $('hintLevel').onchange=()=>{hintSkill=parseSkill($('hintLevel').value,20);try{localStorage.setItem('pion-hint-level',String(hintSkill));}catch{}coach.clear();renderBoard();renderHint();refreshHint();};
 $('hintStyle').onchange=()=>{const v=$('hintStyle').value;hintStyle=['objective','nakamura','petrosian','tal','sabotage-top'].includes(v)?v:'counterattack';try{localStorage.setItem('pion-hint-style',hintStyle);}catch{}coach.clear();renderBoard();renderHint();refreshHint();};
@@ -607,26 +599,39 @@ $('exportBtn').onclick=()=>{
   const url=URL.createObjectURL(new Blob([exported.pgn()],{type:'application/x-chess-pgn'}));const a=document.createElement('a');a.href=url;a.download='pion-permainan.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('PGN permainan diekspor.');
 };
 $('importBtn').onclick=()=>{$('importError').textContent='';$('importDialog').showModal();};
-$('confirmImport').onclick=()=>{try{const text=$('importText').value.trim();if(!text)throw new Error('Tempel FEN atau PGN terlebih dahulu.');const next=new Chess();if(text.split(/\s+/).length===6&&text.includes('/'))next.load(text);else next.loadPgn(text);coach.clear();coach.resetTracker();botTracker.reset();wildBot.reset();gameToken++;game=next;if(playMode==='bot'){human=game.turn();orientation=human;}position=history().length;selected=null;ended=game.isGameOver();analysis=null;evaluations=[];customInitial=true;$('reviewIntro').hidden=false;$('reviewContent').hidden=true;switchTab('game');persist();render();$('importDialog').close();notify(playMode==='manual'?'Posisi dimuat. Kamu mengendalikan kedua warna.':'Posisi berhasil dimuat. Kamu memainkan sisi yang mendapat giliran.');if(ended&&history().length)analyzeGame();else refreshHint();}catch(error){$('importError').textContent='Posisi tidak bisa dimuat. '+error.message;}};
+$('confirmImport').onclick=()=>{try{const text=$('importText').value.trim();if(!text)throw new Error('Tempel FEN atau PGN terlebih dahulu.');const next=new Chess();if(text.split(/\s+/).length===6&&text.includes('/'))next.load(text);else next.loadPgn(text);coach.clear();coach.resetTracker();botTracker.reset();gameToken++;game=next;if(playMode==='bot'){human=game.turn();orientation=human;}position=history().length;selected=null;ended=game.isGameOver();analysis=null;evaluations=[];customInitial=true;$('reviewIntro').hidden=false;$('reviewContent').hidden=true;switchTab('game');persist();render();$('importDialog').close();notify(playMode==='manual'?'Posisi dimuat. Kamu mengendalikan kedua warna.':'Posisi berhasil dimuat. Kamu memainkan sisi yang mendapat giliran.');if(ended&&history().length)analyzeGame();else refreshHint();}catch(error){$('importError').textContent='Posisi tidak bisa dimuat. '+error.message;}};
 document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='ArrowLeft'){event.preventDefault();navigate(position-1);}if(event.key==='ArrowRight'){event.preventDefault();navigate(position+1);}});
 restore();render();if(analysis)completeReview();
 if(boardView==='3d')showBoardView('3d');else renderBoardView();
+let engineToken=0;
 async function startEngine() {
-  const name=engine.name;
-  renderEngineChoice();
+  // Another engine may be chosen while this one is still downloading.
+  const name=engine.name,token=++engineToken,current=()=>token===engineToken;
+  const progress=text=>{$('engineBadge').textContent=text;$('engineStatus').textContent=text;};
+  renderEngineChoice();progress(`Menyiapkan ${ENGINES[name].label}…`);
   try{
-    await engine.init(percent=>{if(engine.name===name)$('engineBadge').textContent=percent<100?`Mengunduh ${engineNames[name]} ${percent}%`:`Menyiapkan ${engineNames[name]}…`;});
+    await engine.init(percent=>{if(current())progress(percent<100?`Mengunduh ${ENGINES[name].label} ${percent}%`:`Menyiapkan ${ENGINES[name].label}…`);});
+    if(!current())return;
+    notify();$('engineStatus').textContent=`${ENGINES[name].label} siap dipakai.`;
     render();if(!ended&&game.isGameOver())finishAutomatic();else playBot();
-  }catch(error){$('engineBadge').textContent='Engine gagal dimuat';$('turnText').textContent=playMode==='manual'?status():'Muat ulang untuk mencoba kembali';notify(error.message);}
+  }catch(error){if(!current())return;progress('Engine gagal dimuat');$('turnText').textContent=playMode==='manual'?status():'Muat ulang untuk mencoba kembali';notify(error.message);}
 }
 function renderEngineChoice() {
-  for(const button of document.querySelectorAll('[data-engine]')){button.setAttribute('aria-pressed',String(button.dataset.engine===engine.name));button.disabled=busy||analyzing||!engine.ready&&engine.worker!==null&&button.dataset.engine!==engine.name;}
+  const locked=busy||analyzing;
+  for(const input of document.querySelectorAll('[name=engine]')){input.checked=input.value===engine.name;input.disabled=locked&&!input.checked;}
+  $('engineLocked').hidden=!locked;
+  view3d?.nameplate(engineName());
 }
 function chooseEngine(name) {
-  if(name===engine.name||busy||analyzing||!engine.ready)return;
+  if(name===engine.name||busy||analyzing)return;
   coach.clear();engine.use(name);
   try{localStorage.setItem('pion-engine',name);}catch{}
   render();startEngine();
 }
-document.querySelectorAll('[data-engine]').forEach(button=>button.onclick=()=>chooseEngine(button.dataset.engine));
+// The radios exist before the first engine starts.
+$('engineChoice').append(...Object.entries(ENGINES).map(([name,{label,note,mb}])=>{
+  const row=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span'),small=document.createElement('small');
+  row.className='pref';input.type='radio';input.name='engine';input.value=name;input.onchange=()=>chooseEngine(name);
+  small.textContent=`Versi ${note} · unduhan ${mb} MB`;text.append(label,small);row.append(text,input);return row;
+}));
 startEngine();

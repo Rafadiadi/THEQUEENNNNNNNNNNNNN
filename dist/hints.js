@@ -11,21 +11,7 @@ import { choosePetrosian, petrosianHistory } from './petrosian.js';
 import { gameCorpus, moveEvidence } from './game-corpus.js';
 import { SacrificeJudge } from './sacrifice.js';
 import { AccuracyPace, PACE, easeOff, findWin, keepsWin } from './pace.js';
-import { WildBot, WildMemory, wildCorpus, wildSearch } from './wild-bot.js';
-
-const mistakeNames = { miss: 'kurang akurat', bad: 'kesalahan', blunder: 'blunder' };
-
-// Training only works if the player can tell a deliberate mistake from advice,
-// so the explanation names it and shows the engine's move.
-function wildReason(fen, pick, result) {
-  if (pick.brilliant) return 'Tak terduga: pengorbanan brilliant! Bidak dikorbankan, tetapi posisi tetap baik menurut engine.';
-  if (pick.rare) return 'Tak terduga: langkah anomali, jarang dimainkan orang tetapi hasilnya baik di data partai.';
-  if (pick.mistakeType === 'none' && !pick.sacrifice) return 'Tak terduga: langkah wajar yang dipilih acak di antara pilihan yang layak.';
-  const uci = result.bestmove;
-  const best = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-  if (pick.sacrifice) return `Tak terduga: pengorbanan spekulatif (rugi ${(pick.loss / 100).toFixed(1)} pion). Langkah engine: ${best.san}.`;
-  return `Tak terduga: sengaja ${mistakeNames[pick.mistakeType]} (rugi ${(pick.loss / 100).toFixed(1)} pion). Langkah engine: ${best.san}.`;
-}
+import { LineMemory, rareCorpus } from './line-memory.js';
 
 function evidenceNote(corpus, uci) {
   const { games, played } = moveEvidence(corpus, uci);
@@ -37,7 +23,7 @@ function evidenceNote(corpus, uci) {
 // A request belongs to one board position. Late results must never replace
 // advice for a newer position, even when a new game has the same FEN.
 export class LiveCoach {
-  constructor(engine, onChange = () => {}, { rng = Math.random, tracker = new MistakeTracker(), corpus = gameCorpus, wildMemory = new WildMemory(), lineMemory = new WildMemory(), judge = new SacrificeJudge(engine) } = {}) {
+  constructor(engine, onChange = () => {}, { rng = Math.random, tracker = new MistakeTracker(), corpus = gameCorpus, lineMemory = new LineMemory(), judge = new SacrificeJudge(engine) } = {}) {
     this.engine = engine;
     this.onChange = onChange;
     this.rng = rng;
@@ -48,8 +34,6 @@ export class LiveCoach {
     // Lines played in earlier games, so the Sacrifice advice does not repeat them.
     this.lineMemory = lineMemory;
     this.remembered = null;
-    // One per color: in full control mode each side keeps its own mood.
-    this.wild = { w: new WildBot({ rng, memory: wildMemory }), b: new WildBot({ rng, memory: wildMemory }) };
     this.requestId = 0;
     this.state = { status: 'idle' };
   }
@@ -61,12 +45,6 @@ export class LiveCoach {
 
   resetTracker() {
     this.tracker.reset();
-    this.wild.w.reset();
-    this.wild.b.reset();
-  }
-
-  finishWild(color, outcome) {
-    this.wild[color].finish(outcome);
   }
 
   async update(fen, { skill = 20, initialFen, moves = [], lastCapture = null, style = 'objective', orientation = 'w', favorBottom = false } = {}) {
@@ -76,7 +54,6 @@ export class LiveCoach {
     const turn = board.turn();
     const sabotage = isWeakenedSide(turn, orientation, { favorBottom, style });
     const isDynamicStyle = style === 'counterattack' || style === 'nakamura' || style === 'tal' || style === 'sabotage-top';
-    const wild = skill === 'wild' && !sabotage;
     const hasPlayerStyle = style === 'nakamura' || style === 'petrosian' || style === 'tal';
     const contextKey = JSON.stringify([initialFen || fen, moves, orientation, favorBottom, lastCapture]);
     if (this.state.fen === fen && this.state.skill === skill && this.state.style === style && this.state.contextKey === contextKey && ['loading', 'ready'].includes(this.state.status)) return;
@@ -97,19 +74,16 @@ export class LiveCoach {
           : Math.max(isDynamicStyle ? 5 : 1, profile.multiPV));
       const searchOpts = sabotage
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
-        : { ...(wild?wildSearch(fen):skill==='adaptive'?adaptiveSearch(profile,multiPV,{fen}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV}), initialFen, moves: [...moves] };
+        : { ...(skill==='adaptive'?adaptiveSearch(profile,multiPV,{fen}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV}), initialFen, moves: [...moves] };
       const [result, corpus, historicalMoves] = await Promise.all([
         this.engine.search(fen, searchOpts),
-        wild || (skill === 'sacrifice' && !sabotage) ? wildCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
-        style === 'petrosian' && !sabotage && !wild && effectiveSkill !== 20 ? petrosianHistory(board) : [],
+        skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
+        style === 'petrosian' && !sabotage && effectiveSkill !== 20 ? petrosianHistory(board) : [],
       ]);
       if (requestId !== this.requestId) return;
       let selected;
       if (sabotage) {
         selected = chooseWorstMove(fen, result);
-      } else if (wild) {
-        selected = this.wild[turn].choose(fen, result, practicalCandidates(fen, result, { initialFen, moves, maxConcession: 60, playForWin: true }), { moves, corpus });
-        selected.reason = wildReason(fen, selected, result);
       } else {
         const practical = skill === 'adaptive' ? practicalCandidates(fen,result,{initialFen,moves,maxConcession:effectiveSkill===20?0:60,playForWin:true}) : result;
         const profileOptions = { skill: effectiveSkill, ply: moves.length, rng: skill === 'adaptive' ? this.rng : undefined };
@@ -170,7 +144,7 @@ export class LiveCoach {
       }
       const uci = selected.uci || '';
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw new Error('Engine belum menemukan langkah.');
-      const phase = hasPlayerStyle && !sabotage && !wild ? detectPhase(board, moves.length) : null;
+      const phase = hasPlayerStyle && !sabotage ? detectPhase(board, moves.length) : null;
       const move = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
       this.state = {
         status: 'ready',

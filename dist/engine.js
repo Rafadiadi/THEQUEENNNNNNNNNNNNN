@@ -1,4 +1,4 @@
-// Both engines always play at full strength. Lower levels choose from what it saw
+// Every engine always plays at full strength. Lower levels choose from what it saw
 // at a shallow depth, with a random handicap that shrinks as the level rises.
 export function pickBySkill(candidates, skill, rng = Math.random) {
   const weakness = 120 - 2 * skill, top = candidates[0].cp;
@@ -17,7 +17,7 @@ export class Engine {
   use(name) { this.name = name; this.ready = false; this.queue = Promise.resolve(); }
   async init(onProgress) {
     this.worker?.terminate();
-    this.worker = new Worker(new URL(this.name === 'obsidian' ? './vendor/obsidian/worker.js' : './vendor/reckless/worker.js', import.meta.url), { type: 'module' });
+    this.worker = new Worker(new URL(`./vendor/${this.name}/worker.js`, import.meta.url), { type: 'module' });
     await new Promise((resolve, reject) => {
       let timer;
       // The download may be slow, so only a stalled one counts as a failure.
@@ -48,7 +48,9 @@ export class Engine {
       const result = {cp: 0, mate: null, depth: 0, pv: '', bestmove: null, candidates: []};
       const iterations = new Map();
       let hasScore = false;
-      const timer = setTimeout(() => { this.worker.terminate(); this.ready = false; reject(new Error('Engine berhenti merespons. Permainan tersimpan; muat ulang halaman untuk mencoba lagi.')); }, time + 15000);
+      // A search of an engine that was replaced must not stop the new one.
+      const worker = this.worker;
+      const timer = setTimeout(() => { if (this.worker === worker) { worker.terminate(); this.ready = false; } reject(new Error('Engine berhenti merespons. Permainan tersimpan; muat ulang halaman untuk mencoba lagi.')); }, time + 15000);
       this.worker.onmessage = ({data}) => {
         for (const line of String(data).split('\n')) {
           const score = line.match(/score (cp|mate) (-?\d+)/);
@@ -75,7 +77,9 @@ export class Engine {
             if(complete)result.candidates=ranked(complete[1]).slice(0,multiPV);
             if(skill<20){
               const early=[...iterations.entries()].filter(([level,group])=>level<=skill+1&&group.size>1).sort((a,b)=>b[0]-a[0])[0];
-              if(early)result.bestmove=pickBySkill(ranked(early[1]),skill);
+              // Lc0 reports only its final search, so there may be no shallow one.
+              const pool=early||complete;
+              if(pool)result.bestmove=pickBySkill(ranked(pool[1]),skill);
             }
             if (!hasScore) reject(new Error('Engine tidak mengembalikan evaluasi. Coba analisis lagi.'));
             else resolve(result);

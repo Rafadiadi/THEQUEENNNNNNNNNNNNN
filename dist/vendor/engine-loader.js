@@ -1,4 +1,4 @@
-// Shared worker side of both engines: download with progress, keep the file on
+// Shared worker side of all engines: download with progress, keep the file on
 // the device, then pass UCI lines back and forth.
 const CACHE = 'pion-engine';
 
