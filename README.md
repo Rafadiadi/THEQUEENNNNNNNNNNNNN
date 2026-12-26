@@ -8,7 +8,7 @@ Aplikasi ini adalah web mandiri. Semua aturan catur, engine Reckless, dan analis
 
 ### Main online
 
-Buka **https://rafadiadi.github.io/THEQUEENNNNNNNNNNNNN/** setelah deployment GitHub Pages selesai. Engine dan gambar bidak disertakan dalam repositori. Font Google bersifat opsional; browser memakai font cadangan jika tidak dapat memuatnya.
+Situs: **https://pion-chess-lab.vercel.app**. Engine dan gambar bidak disertakan dalam repositori. Font Google bersifat opsional; browser memakai font cadangan jika tidak dapat memuatnya.
 
 ### Jalankan di PC sendiri
 
@@ -39,7 +39,7 @@ npm test
 
 ### Hosting lain
 
-Unggah isi folder `dist/` ke hosting statis apa pun. Situs GitHub Pages diterbitkan otomatis oleh `.github/workflows/pages.yml` setiap ada push ke `main`. Tidak ada build step, integrasi ChatGPT, atau secret yang diperlukan oleh aplikasi. Aktifkan sekali melalui **Settings → Pages → Build and deployment → Source → GitHub Actions**. Workflow menggunakan **GitHub Actions** sebagai sumber deployment. Jika belum ada deployment berhasil, alamat Pages belum tersedia.
+Unggah isi folder `dist/` ke hosting statis apa pun. Push ke GitHub tidak memperbarui situs; deploy ke Vercel dijalankan terpisah. Tidak ada build step, integrasi ChatGPT, atau secret yang diperlukan oleh aplikasi.
 
 ## Play modes
 
