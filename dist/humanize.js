@@ -82,6 +82,12 @@ export const LEVEL_PROFILES = {
     preferSacrifice: true,
     focusWhenBehind: true,
   },
+  // All engines together, see council.js. This profile only serves the search
+  // that weakens the top side.
+  heaven: {
+    name: 'Heaven', level: 7, engineSkill: 20, time: 1200, depth: 20, multiPV: 1, maxLossCp: 0,
+    missRate: 0, badRate: 0, missRange: [0, 0], badRange: [0, 0], cooldownMiss: 0, cooldownBad: 0, allowMateMissFrom: Infinity,
+  },
   // Recommendations at the Sacrifice level: every sound sacrifice is
   // taken. Slips are not drawn here: pace.js steers the average accuracy.
   'sacrifice-coach': {
@@ -109,10 +115,10 @@ export const LEVEL_PROFILES = {
   },
 };
 
-export const VALID_SKILLS = [0, 5, 12, 20, 'adaptive', 'sacrifice'];
+export const VALID_SKILLS = [0, 5, 12, 20, 'adaptive', 'sacrifice', 'heaven'];
 
 export function parseSkill(value, fallback = 20) {
-  if (value === 'adaptive' || value === 'sacrifice') return value;
+  if (value === 'adaptive' || value === 'sacrifice' || value === 'heaven') return value;
   const numeric = Number(value);
   return [0, 5, 12, 20].includes(numeric) ? numeric : fallback;
 }

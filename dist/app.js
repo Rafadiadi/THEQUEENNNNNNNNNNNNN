@@ -45,7 +45,7 @@ try {
 const judge = new SacrificeJudge(engine);
 const brilliantMoves = new Set();
 const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, lineMemory: new LineMemory(browserStorage) });
-const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],sacrifice:['Sacrifice',6]};
+const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],sacrifice:['Sacrifice',6],heaven:['Heaven',7]};
 const pieceNames = {p:'pion',n:'kuda',b:'gajah',r:'benteng',q:'menteri',k:'raja'};
 function history() { return game.history({verbose:true}); }
 function initialFen() { return history()[0]?.before || game.fen(); }
@@ -196,7 +196,7 @@ function render() {
   $('bottomPlayerName').textContent=manual?colorName(orientation):'Kamu';
   $('yourColor').textContent=manual?'Kamu kendalikan':colorName(human);
   $('botLevel').textContent=manual?'Kamu kendalikan':levels[botSkill][0];
-  $('botDetail').textContent=manual?'Mode kontrol penuh':(botSkill===20?'Engine maksimal · tanpa kesalahan sengaja':botSkill==='sacrifice'?'Sacrifice nekat · sering blunder tak terduga':botSkill==='adaptive'?'Adaptif · ritme manusia campuran':`Gaya manusia · Level ${levels[botSkill][1]}`);
+  $('botDetail').textContent=manual?'Mode kontrol penuh':(botSkill==='heaven'?'God · semua engine bersama':botSkill===20?'Engine maksimal · tanpa kesalahan sengaja':botSkill==='sacrifice'?'Sacrifice nekat · sering blunder tak terduga':botSkill==='adaptive'?'Adaptif · ritme manusia campuran':`Gaya manusia · Level ${levels[botSkill][1]}`);
   $('botLevelSelect').value=String(botSkill);
   $('botLevelSelect').closest('.bot-level-row').hidden=manual;
   $('botLevelSelect').disabled=busy||analyzing;
@@ -233,13 +233,15 @@ function drawHintArrow(hint) {
 function renderHint() {
   const hint=currentHint();
   $('hintLevel').value=String(hintSkill);
-  $('hintStyle').value=hintStyle;
+  const heaven=hintSkill==='heaven';
+  $('hintStyle').value=heaven?'god':hintStyle;$('hintStyle').disabled=heaven;
   $('favorBottom').checked=favorBottom;
   const topColor=orientation==='w'?'b':'w';
   $('favorBottomNote').textContent=(favorBottom||hintStyle==='sabotage-top')?`${colorName(orientation)} di bawah: mengikuti gaya dan level pilihanmu. ${colorName(topColor)} di atas: rekomendasi dilemahkan.${!favorBottom?' Aktif melalui gaya Asimetris.':''}`:'Latihan normal: kedua warna mengikuti pengaturan gaya dan level.';
   $('hintStyleDescription').textContent=hintStyle==='counterattack'?'Dynamic counterattacking player · active defense':hintStyle==='nakamura'?'Opening fleksibel, komplikasi taktis, swindle & endgame praktis.':hintStyle==='petrosian'?'Menutup jalur serangan, menjaga raja, dan memblokade pion bebas.':hintStyle==='tal'?'Mikhail Tal (2.431 partai): opening tajam & pengorbanan intuitif demi serangan raja.':hintStyle==='sabotage-top'?'Saran menyesuaikan sudut pandang papan.':`Prioritas evaluasi posisi ${engineName()}.`;
   if(hintSkill==='adaptive')$('hintStyleDescription').textContent+=' Adaptif mengukur akurasi lawan selama partai: saran menguat saat lawan bermain bagus dan melonggar saat lawan sering salah.';
   if(hintSkill==='sacrifice')$('hintStyleDescription').textContent='Level Sacrifice: selalu mengambil pengorbanan yang sehat, tidak melepas skakmat atau keunggulan besar, akurasi rata-rata 80-an persen, langkah berganti-ganti tiap partai, dan serius saat tertinggal.';
+  if(heaven)$('hintStyleDescription').textContent='Gaya God: semua engine berpikir bersama, lalu tiap usulan diuji ulang dan yang terkuat dipilih. Kalau ada skakmat, yang tercepat dicari. Tanpa kesalahan sengaja. Butuh beberapa detik per langkah.';
   $('hintToggle').setAttribute('aria-pressed',String(hintsEnabled));
   $('hintToggle').textContent=hintsEnabled?'Aktif':'Nonaktif';
   $('hintToggle').setAttribute('aria-label',hintsEnabled?'Nonaktifkan rekomendasi langkah':'Aktifkan rekomendasi langkah');
@@ -254,7 +256,7 @@ function renderHint() {
   else if(position!==history().length) message='Kembali ke posisi terkini (›|) untuk melihat saran.';
   else if(!engine.ready) message='Menunggu engine siap…';
   else if(busy||!controlsTurn()) message=`Saran diperbarui setelah ${engineName()} bergerak.`;
-  else if(coach.state.status==='loading') message=`Mencari saran level ${levels[hintSkill][0]}…`;
+  else if(coach.state.status==='loading') message=heaven?'Semua engine sedang berpikir bersama…':`Mencari saran level ${levels[hintSkill][0]}…`;
   else if(coach.state.status==='error') {message='Saran belum tersedia. '+coach.state.message;$('retryHintBtn').hidden=false;}
   else if(hint) {
     const levelLabel=hintSkill==='adaptive' && hint.effectiveSkill!=null ? (hint.adapted ? `Adaptif (lawan ${hint.adapted.rival}%)` : 'Adaptif') : levels[hintSkill][0];
@@ -266,10 +268,11 @@ function renderHint() {
     if(hintSkill==='sacrifice')message=`Saran level ${levelLabel} untukmu`;
     if(playMode==='manual') message=`Saran untuk ${colorName(game.turn()).toLowerCase()} · ${levelLabel}`;
     if(hint.weakened)message=`Saran untuk ${colorName(game.turn()).toLowerCase()} di atas · Dilemahkan · ${levelLabel}`;
+    if(heaven&&!hint.weakened)message='Heaven · gaya God';
     if($('hintMove').textContent!==hint.move.san&&!reducedMotion)$('hintMove').animate?.([{transform:'rotateX(-90deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
     $('hintMove').textContent=hint.move.san;
     $('hintDetail').textContent=`${pieceNames[hint.move.piece]} ${hint.move.from} → ${hint.move.to}${hint.move.promotion?' · promosi '+pieceNames[hint.move.promotion]:''}`;
-    $('hintMeta').textContent=`Posisi putih ${displayScore(hint.white)} · Depth ${hint.depth}${engine.name==='auto'?` · ${ENGINES[hint.engine].label}`:''}`;
+    $('hintMeta').textContent=`Posisi putih ${displayScore(hint.white)} · Depth ${hint.depth}${hint.council?` · ${hint.council} engine`:engine.name==='auto'?` · ${ENGINES[hint.engine].label}`:''}`;
     if(hintSkill==='adaptive'&&!hint.weakened&&hint.corpus?.status==='unavailable')$('hintMeta').textContent+=' · Data partai belum tersedia; pola posisi aktif.';
     $('hintReason').textContent=hint.reason;
     if(['nakamura','petrosian','tal'].includes(hintStyle)&&hint.phase){const phaseName={opening:'Opening',middlegame:'Middlegame',endgame:'Endgame'}[hint.phase];$('hintReason').textContent=`${phaseName}: ${hint.reason}`;}
@@ -277,6 +280,7 @@ function renderHint() {
   $('hintStatus').textContent=message;
 }
 function refreshHint() {
+  if(hintsEnabled&&engine.ready&&hintSkill==='heaven'&&summonCrew())return;
   if(!hintsEnabled||!engine.ready||busy||ended||analyzing||game.isGameOver()||!controlsTurn()){coach.clear();renderHint();return;}
   coach.update(game.fen(),{skill:hintSkill,style:hintStyle,orientation,favorBottom,...positionContext()});
 }
@@ -450,10 +454,16 @@ function onSquare(square) {
 function makeHumanMove(move) {
   try{const played=game.move(move);coach.clear();selected=null;position=history().length;notify();playTone(Boolean(played.captured));persist();render();$('moves').scrollTop=$('moves').scrollHeight;celebrateBrilliant();if(game.isGameOver())finishAutomatic();else playBot();}catch{notify('Langkah tidak legal. Pilih petak yang ditandai.');}
 }
+// Heaven needs every engine, so it moves the engine choice to Otomatis.
+function summonCrew() {
+  if(engine.name==='auto'||busy||analyzing||!(hintSkill==='heaven'||(playMode==='bot'&&botSkill==='heaven')))return false;
+  chooseEngine('auto');notify('Level Heaven memakai semua engine, jadi engine dipindah ke Otomatis.');
+  return true;
+}
 async function playBot() {
   if(busy||ended||analyzing||game.isGameOver())return;
   if(playMode==='manual'||game.turn()===human){refreshHint();return;}
-  if(!engine.ready)return;
+  if(!engine.ready||summonCrew())return;
   coach.clear();
   busy=true;render();const token=gameToken,policyRevision=sidePolicyRevision;
   let retryPolicy=false;
@@ -462,15 +472,16 @@ async function playBot() {
     const profile=getLevelProfile(effectiveSkill);
     const engineSkill=typeof effectiveSkill==='number'?effectiveSkill:(profile.engineSkill??5);
     const sacrificeMode=botSkill==='sacrifice';
-    const weakened=!sacrificeMode&&isWeakenedSide(game.turn(),orientation,{favorBottom});
+    const heaven=botSkill==='heaven';
+    const weakened=!sacrificeMode&&!heaven&&isWeakenedSide(game.turn(),orientation,{favorBottom});
     const search=weakened?weakSideSearch(profile):botSkill==='adaptive'?adaptiveSearch(profile,profile.multiPV,{fen:game.fen()}):{skill:engineSkill,time:profile.time,depth:profile.depth,multiPV:profile.multiPV};
-    const [result,corpus,talMoves]=await Promise.all([engine.turn({fen:game.fen(),moves:positionContext().moves,full:effectiveSkill===20}).search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null,sacrificeMode?talHistory(game.fen()):[]]);
+    const [result,corpus,talMoves]=await Promise.all([heaven?engine.council(game.fen(),positionContext()):engine.turn({fen:game.fen(),moves:positionContext().moves,full:effectiveSkill===20}).search(game.fen(),{...search,...positionContext()}),botSkill==='adaptive'&&!weakened?gameCorpus.lookup(game.fen()):null,sacrificeMode?talHistory(game.fen()):[]]);
     if(token!==gameToken)return;
     if(policyRevision!==sidePolicyRevision){retryPolicy=true;return;}
     const practical=botSkill==='adaptive'&&!weakened?practicalCandidates(game.fen(),result,{...positionContext(),maxConcession:effectiveSkill===20?0:60,playForWin:false}):result;
     const choose=botSkill==='adaptive'?chooseAdaptiveMove:chooseHumanMove;
     const preferredMove=sacrificeMode?chooseTal(game.fen(),practical,{skill:'sacrifice',ply:history().length,history:talMoves}):null;
-    const selectedMove=weakened?chooseWorstMove(game.fen(),result):choose(game.fen(),practical,{skill:effectiveSkill,ply:history().length,...positionContext(),tracker:botTracker,corpus,preferredMove,preferAggressive:sacrificeMode});
+    const selectedMove=heaven?result:weakened?chooseWorstMove(game.fen(),result):choose(game.fen(),practical,{skill:effectiveSkill,ply:history().length,...positionContext(),tracker:botTracker,corpus,preferredMove,preferAggressive:sacrificeMode});
     if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(selectedMove.uci||''))throw new Error('Engine tidak mengembalikan langkah yang valid.');
     const m=selectedMove.uci;const played=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
     position=history().length;playTone(Boolean(played.captured));persist();

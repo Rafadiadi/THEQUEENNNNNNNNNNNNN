@@ -1,5 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { Engine } from './engine.js';
+import { holdCouncil } from './council.js';
 
 // The first one starts the game and also reviews it; the others join as soon as
 // they are loaded. Phones and devices with little memory only get the light
@@ -34,6 +35,7 @@ export function pickEngine(names, { fen, rival = { mean: null, count: 0 }, last 
 export function withIdeas(leela, lead) {
   const think = leela.search.bind(leela);
   leela.scale = lead.name;
+  leela.think = think;
   leela.search = async (fen, options = {}) => {
     if (!(options.multiPV >= 5)) return lead.search(fen, options);
     const [ideas, scored] = await Promise.all([think(fen, options).catch(() => null), lead.search(fen, options)]);
@@ -46,13 +48,13 @@ export function withIdeas(leela, lead) {
 
 // The engine the app talks to: the chosen one, or with `auto` a whole crew.
 export class PlayEngine extends Engine {
-  constructor(name) { super(name); this.crew = null; this.turns = new Map(); this.onCrew = () => {}; }
+  constructor(name) { super(name); this.crew = null; this.turns = new Map(); this.plan = new Map(); this.onCrew = () => {}; }
   use(name) {
     for (const member of this.crew?.values() ?? []) member.worker?.terminate();
     this.crew = null; this.forget();
     super.use(name);
   }
-  forget() { this.turns.clear(); }
+  forget() { this.turns.clear(); this.plan.clear(); }
   get lead() { return this.crew?.get(LEAD); }
   async init(onProgress) {
     if (this.name !== 'auto') return super.init(onProgress);
@@ -78,6 +80,8 @@ export class PlayEngine extends Engine {
   }
   guard() { return this.lead ?? super.guard(); }
   search(fen, options) { return this.crew ? this.lead.search(fen, options) : super.search(fen, options); }
+  // Heaven: everyone who is ready thinks together.
+  council(fen, context) { return holdCouncil(this.crew ? [...this.crew.values()] : [this], fen, { ...context, plan: this.plan }); }
   // The same position keeps its engine, so advice does not change on a redraw.
   turn({ fen, moves = [], rival, full = false, rng }) {
     if (!this.crew) return this;

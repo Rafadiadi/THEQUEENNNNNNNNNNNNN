@@ -83,6 +83,7 @@ export class LiveCoach {
     this.state = { status: 'loading', fen, skill, effectiveSkill, style, contextKey, orientation, favorBottom, weakened:sabotage };
     this.onChange();
     try {
+      const heaven = skill === 'heaven' && !sabotage;
       const multiPV = sabotage
         ? 40
         : (effectiveSkill === 20
@@ -92,7 +93,7 @@ export class LiveCoach {
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
         : { ...(adaptive ? { skill: 20, time: 900, depth: 16, multiPV: 40 } : { skill: engineSkill, time: profile.time, depth: profile.depth, multiPV }), initialFen, moves: [...moves] };
       const [result, corpus, historicalMoves] = await Promise.all([
-        engine.search(fen, searchOpts),
+        heaven ? this.engine.council(fen, { initialFen, moves }) : engine.search(fen, searchOpts),
         skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
         sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : [],
       ]);
@@ -104,6 +105,8 @@ export class LiveCoach {
       let selected;
       if (sabotage) {
         selected = chooseWorstMove(fen, result);
+      } else if (heaven) {
+        selected = result;
       } else {
         const practical = skill === 'adaptive' ? practicalCandidates(fen,result,{initialFen,moves,maxConcession:60,playForWin:true}) : result;
         const profileOptions = { skill: effectiveSkill, ply: moves.length, rng: skill === 'adaptive' ? this.rng : undefined };
@@ -170,7 +173,7 @@ export class LiveCoach {
       }
       const uci = selected.uci || '';
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw new Error('Engine belum menemukan langkah.');
-      const phase = hasPlayerStyle && !sabotage ? detectPhase(board, moves.length) : null;
+      const phase = hasPlayerStyle && !sabotage && !heaven ? detectPhase(board, moves.length) : null;
       const move = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
       this.state = {
         status: 'ready',
@@ -192,6 +195,7 @@ export class LiveCoach {
         weakened:sabotage,
         adapted,
         engine: engine.name,
+        council: selected.council,
         corpus:corpus?{status:corpus.status,totals:corpus.totals,reason:corpus.reason}:null,
       };
     } catch (error) {

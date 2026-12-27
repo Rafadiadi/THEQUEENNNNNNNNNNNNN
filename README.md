@@ -147,3 +147,7 @@ On start the app reads `latest.json` from the newest GitHub release and asks bef
 ## Automatic engine
 
 `dist/auto-engine.js` adds the choice **Otomatis**. Reckless starts, reviews the game and guards won positions; Obsidian, PlentyChess, Stockfish and Leela join as they load. `pickEngine` chooses one per turn from the position, the opponent's accuracy and the engines already used. Accuracy entries are aligned with each engine's own pace (`PACE`), so the average stays the same as with one engine.
+
+## Heaven level
+
+`dist/council.js`: all loaded engines search the position together, then the calculating engines search the position after each proposed move, and the best average winning chance is played. Proposals of Leela count, her numbers do not. When a mate is found the engines search again for a shorter one and keep to it. Choosing Heaven moves the engine choice to Otomatis, and the bot is never weakened at this level.
