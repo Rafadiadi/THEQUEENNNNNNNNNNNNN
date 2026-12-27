@@ -29,4 +29,4 @@ per side): 513834. Kept: 98643 moves in 50884 positions, each played in at most
 20% of games there and scoring about as well as the usual choice or better.
 
 No Maia neural model weights or Chess.com UI/assets are bundled.
-Pion is not affiliated with Hikaru Nakamura, Chess.com or the Maia project.
+Crescendo is not affiliated with Hikaru Nakamura, Chess.com or the Maia project.

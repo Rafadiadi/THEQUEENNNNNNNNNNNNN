@@ -13,6 +13,9 @@ import { chooseTal, talHistory } from './tal.js';
 import { LineMemory } from './line-memory.js';
 import { ENGINES, knownEngine } from './engines.js';
 import { Settings, setupSettings } from './settings.js';
+import { Experience, turnsFromReview } from './experience.js';
+import { buildPgn, fileName, resultOf } from './games.js';
+import { renderHistory } from './history-view.js';
 const $ = id => document.getElementById(id);
 let savedEngine = null;
 try { savedEngine = localStorage.getItem('pion-engine'); } catch {}
@@ -44,7 +47,13 @@ try {
 } catch {}
 const judge = new SacrificeJudge(engine);
 const brilliantMoves = new Set();
-const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, lineMemory: new LineMemory(browserStorage) });
+const experience = new Experience(browserStorage);
+const invoke = window.__TAURI__?.core?.invoke;
+// Identity of the game on the board: when it began, how much of it was loaded
+// from elsewhere, and the judged turns that survive a restart.
+const freshRecord = (loaded = 0, id = null) => ({ id: id ?? `g${Date.now().toString(36)}`, date: new Date().toISOString(), loaded, turns: [] });
+let record = freshRecord();
+const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, experience, lineMemory: new LineMemory(browserStorage) });
 const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],sacrifice:['Sacrifice',6],heaven:['Heaven',7]};
 const pieceNames = {p:'pion',n:'kuda',b:'gajah',r:'benteng',q:'menteri',k:'raja'};
 function history() { return game.history({verbose:true}); }
@@ -58,7 +67,8 @@ function notify(message = '') { $('notice').textContent = message; }
 function controlsTurn() { return playMode==='manual' || game.turn()===human; }
 function colorName(color) { return color==='w'?'Putih':'Hitam'; }
 function persist() {
-  try { localStorage.setItem('pion-session-v1',JSON.stringify({pgn:game.pgn(),fen:game.fen(),human,playMode,ended,analysis,customInitial})); } catch {}
+  record.turns=judgedTurns();
+  try { localStorage.setItem('pion-session-v1',JSON.stringify({record,pgn:game.pgn(),fen:game.fen(),human,playMode,ended,analysis,customInitial})); } catch {}
 }
 function restore() {
   try {
@@ -69,8 +79,46 @@ function restore() {
     game=restored; human=saved.human==='b'?'b':'w';orientation=human;playMode=saved.playMode==='manual'?'manual':'bot';
     ended=Boolean(saved.ended);customInitial=Boolean(saved.customInitial);
     if(saved.analysis?.historyAware && saved.analysis.evaluations?.length === history().length+1) {analysis=saved.analysis;evaluations=analysis.evaluations;}
+    record=typeof saved.record?.id==='string'&&Array.isArray(saved.record.turns)?saved.record:freshRecord();
     position=history().length;
   } catch {}
+}
+// The side that learns: you against the bot, otherwise the colour at the bottom.
+function learner() { return playMode==='manual'?orientation:human; }
+function judgedTurns() {
+  const played=history(),fens=[initialFen(),...played.map(move=>move.after)],now=coach.pace.turns(positionContext().moves,fens,learner());
+  const known=new Set(now.map(turn=>turn.ply));
+  return [...record.turns.filter(turn=>!known.has(turn.ply)&&played[turn.ply]?.lan===turn.played&&played[turn.ply].before===turn.fen&&played[turn.ply].color===learner()),...now].sort((a,b)=>a.ply-b.ply);
+}
+function playerNames() {
+  const bot=`${engineName()} (${levels[botSkill][0]})`;
+  return playMode==='manual'?{white:'Pemain Putih',black:'Pemain Hitam'}:human==='w'?{white:'Kamu',black:bot}:{white:bot,black:'Kamu'};
+}
+function currentPgn() {
+  const setup=hintsEnabled?`Saran ${levels[hintSkill][0]}, engine ${engineName()}`:'';
+  return buildPgn(game,{...playerNames(),date:new Date(record.date),analysis,setup});
+}
+// Called when a game is over, reviewed, or left for another one: stores its PGN
+// and lets the coach learn from it. Doing it twice only refreshes the file.
+function archiveGame() {
+  const played=history();
+  if(played.length<10)return;
+  const color=learner(),result=resultOf(game);
+  if(invoke&&settings.savePgn&&played.length>record.loaded){
+    const name=record.file??=fileName({...playerNames(),date:new Date(record.date),result});
+    invoke('save_game',{name,pgn:currentPgn()}).catch(()=>notify('PGN partai ini gagal disimpan ke folder.'));
+  }
+  if(!settings.learn)return;
+  const turns=analysis?.evaluations?turnsFromReview(played,analysis.evaluations,color):judgedTurns();
+  if(turns.length<5)return;
+  const points={'1-0':color==='w'?1:0,'0-1':color==='b'?1:0,'1/2-1/2':0.5}[result]??null;
+  experience.learn({id:record.id,date:record.date,turns,result:points,pgn:currentPgn(),color,title:playMode==='manual'?'Kontrol penuh':`Lawan ${engineName()} (${levels[botSkill][0]})`});
+}
+function openEarlierGame(entry) {
+  try{const next=new Chess();next.loadPgn(entry.pgn);archiveGame();gameToken++;coach.clear();coach.resetTracker();botTracker.reset();game=next;busy=false;selected=null;ended=true;analysis=null;evaluations=[];
+    record={...freshRecord(history().length,entry.id),date:entry.date};if(playMode==='bot')human=entry.color;orientation=entry.color;position=history().length;
+    $('reviewIntro').hidden=false;$('reviewContent').hidden=true;$('historyDialog').close();switchTab('review');persist();render();notify('Partai lama dibuka. Pilih Analisis permainan untuk meninjaunya.');
+  }catch{notify('Partai itu tidak bisa dibuka.');}
 }
 function status() {
   if (analyzing) return `${engineName()} meninjau permainan…`;
@@ -489,6 +537,8 @@ async function playBot() {
   finally{if(token===gameToken){busy=false;render();$('moves').scrollTop=$('moves').scrollHeight;if(!retryPolicy)celebrateBrilliant();if(game.isGameOver())finishAutomatic();else if(retryPolicy)playBot();else refreshHint();}}
 }
 function newGame() {
+  if(!analyzing)archiveGame();
+  record=freshRecord();
   coach.clear();coach.resetTracker();botTracker.reset();brilliantMoves.clear();
   gameToken++;game=new Chess();customInitial=false;playMode=$('newMode').value==='manual'?'manual':'bot';human=$('color').value; if(human==='random')human=Math.random()<.5?'w':'b';orientation=human;
   botSkill=parseSkill($('botDifficulty').value,20);
@@ -541,7 +591,7 @@ async function analyzeGame() {
       const next=reviewedMoves[i];if(next)reviewBoard.move({from:next.from,to:next.to,promotion:next.promotion});
     }
     const details=history().map((move,i)=>({...moveAccuracy(evaluations[i].white,evaluations[i+1].white,move.color),color:move.color,san:move.san,bestmove:evaluations[i].bestmove,brilliant:brilliantMove(move,evaluations[i].white,evaluations[i+1].white)}));
-    analysis={historyAware:true,evaluations,details};completeReview();persist();
+    analysis={historyAware:true,evaluations,details};completeReview();archiveGame();persist();
   }catch(error){$('analysisStatus').textContent=error.message;$('moveReview').innerHTML='<p>Analisis belum selesai. Pilih Analisis permainan untuk mencoba lagi.</p>';notify(error.message);}
   finally{analyzing=false;render();}
 }
@@ -596,21 +646,25 @@ function renderSound() {$('soundBtn').setAttribute('aria-pressed',String(setting
 $('soundBtn').onclick=()=>{settings.set('sound',!settings.sound);renderSound();playTone();};
 renderSound();
 setupSettings({
-  settings, storage: browserStorage, invoke: window.__TAURI__?.core?.invoke, currentView: () => boardView, onView: chooseBoardView,
+  settings, storage: browserStorage, invoke, currentView: () => boardView, onView: chooseBoardView,
   onChange: name => { renderSound(); if(name==='sound'||name==='volume')playTone(); else renderBoard(); },
   forgetLines: () => { coach.lineMemory.played.clear(); coach.lineMemory.save(); },
+  forgetLessons: () => experience.clear(),
   reload: () => window.location.reload(),
 });
 $('firstBtn').onclick=()=>navigate(0);$('prevBtn').onclick=()=>navigate(position-1);$('nextBtn').onclick=()=>navigate(position+1);$('lastBtn').onclick=()=>navigate(history().length);
 $('analyzeBtn').onclick=requestAnalysis;$('reviewStart').onclick=requestAnalysis;$('confirmAnalyze').onclick=()=>{$('endDialog').close();analyzeGame();};
 $('exportBtn').onclick=()=>{
-  const exported=new Chess();exported.loadPgn(game.pgn());
-  const headers={Event:'Pion Training',White:playMode==='manual'?'Putih (Pemain)':human==='w'?'Kamu':`${engineName()}`,Black:playMode==='manual'?'Hitam (Pemain)':human==='b'?'Kamu':`${engineName()}`,Result:game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):game.isDraw()?'1/2-1/2':'*'};
-  for(const [key,value] of Object.entries(headers))exported.setHeader(key,value);
-  const url=URL.createObjectURL(new Blob([exported.pgn()],{type:'application/x-chess-pgn'}));const a=document.createElement('a');a.href=url;a.download='pion-permainan.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('PGN permainan diekspor.');
+  const url=URL.createObjectURL(new Blob([currentPgn()],{type:'application/x-chess-pgn'}));const a=document.createElement('a');a.href=url;a.download=fileName({...playerNames(),date:new Date(record.date),result:resultOf(game)});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('PGN permainan diekspor.');
+};
+// The same imported game always gets the same name, so it teaches only once.
+function hashMoves(text){let hash=5381;for(const letter of text)hash=(hash*33^letter.charCodeAt(0))>>>0;return hash.toString(36);}
+$('historyBtn').onclick=()=>{renderHistory(experience,{onOpen:openEarlierGame});$('historyDialog').showModal();};
+$('exportAll').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([experience.games.map(entry=>entry.pgn).filter(Boolean).join('\n')],{type:'application/x-chess-pgn'}));const a=document.createElement('a');a.href=url;a.download='crescendo-semua-partai.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $('importBtn').onclick=()=>{$('importError').textContent='';$('importDialog').showModal();};
-$('confirmImport').onclick=()=>{try{const text=$('importText').value.trim();if(!text)throw new Error('Tempel FEN atau PGN terlebih dahulu.');const next=new Chess();if(text.split(/\s+/).length===6&&text.includes('/'))next.load(text);else next.loadPgn(text);coach.clear();coach.resetTracker();botTracker.reset();gameToken++;game=next;if(playMode==='bot'){human=game.turn();orientation=human;}position=history().length;selected=null;ended=game.isGameOver();analysis=null;evaluations=[];customInitial=true;$('reviewIntro').hidden=false;$('reviewContent').hidden=true;switchTab('game');persist();render();$('importDialog').close();notify(playMode==='manual'?'Posisi dimuat. Kamu mengendalikan kedua warna.':'Posisi berhasil dimuat. Kamu memainkan sisi yang mendapat giliran.');if(ended&&history().length)analyzeGame();else refreshHint();}catch(error){$('importError').textContent='Posisi tidak bisa dimuat. '+error.message;}};
+$('confirmImport').onclick=()=>{try{const text=$('importText').value.trim();if(!text)throw new Error('Tempel FEN atau PGN terlebih dahulu.');const next=new Chess();if(text.split(/\s+/).length===6&&text.includes('/'))next.load(text);else next.loadPgn(text);if(!analyzing)archiveGame();coach.clear();coach.resetTracker();botTracker.reset();gameToken++;game=next;record=freshRecord(next.history().length,next.history().length?`m${hashMoves(next.history().join(' '))}`:null);if(playMode==='bot'){human=game.turn();orientation=human;}position=history().length;selected=null;ended=game.isGameOver();analysis=null;evaluations=[];customInitial=true;$('reviewIntro').hidden=false;$('reviewContent').hidden=true;switchTab('game');persist();render();$('importDialog').close();notify(playMode==='manual'?'Posisi dimuat. Kamu mengendalikan kedua warna.':'Posisi berhasil dimuat. Kamu memainkan sisi yang mendapat giliran.');if(ended&&history().length)analyzeGame();else refreshHint();}catch(error){$('importError').textContent='Posisi tidak bisa dimuat. '+error.message;}};
 document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='ArrowLeft'){event.preventDefault();navigate(position-1);}if(event.key==='ArrowRight'){event.preventDefault();navigate(position+1);}});
 restore();render();if(analysis)completeReview();
 if(boardView==='3d')showBoardView('3d');else renderBoardView();

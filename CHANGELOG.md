@@ -1,0 +1,18 @@
+# Changelog
+
+## 2.0.0
+
+- New name: Pion is now Crescendo, with a new icon. Installed copies update themselves; games and settings stay.
+- The coach learns from earlier games: failed moves are not repeated, and the phase that lost a game gets more care.
+- History dialog with accuracy per phase and all earlier games.
+- The Windows app saves every finished game as PGN in `Documents\Crescendo\Games`.
+- PGN files carry date, players, result and, after a review, evaluations.
+- The Adaptif level is less accurate, about 83% against ordinary opponents, and spreads small slips over the game instead of one big one in the opening.
+
+## 1.1.0
+
+- Five engines, the Otomatis engine choice, the Heaven level, Tal's complete games, and a settings page.
+
+## 1.0.0
+
+- First Windows app with automatic updates.

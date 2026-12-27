@@ -22,7 +22,7 @@ h1,h2,h3{font-family:var(--display);font-weight:650;line-height:1.2;margin:0}
 
 .header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
 .brand{display:flex;align-items:center;gap:8px;color:var(--text);font:750 27px/1 var(--display);letter-spacing:-.02em;text-decoration:none}
-.brand-icon{color:var(--accent);font-size:32px}
+.brand-icon{color:var(--accent);display:flex}.brand-icon svg{width:32px;height:32px}
 .header nav{display:flex;align-items:center;gap:22px}
 .text-btn{border:0;background:none;color:var(--muted);padding:8px 0;font-size:14px;text-underline-offset:4px}
 .text-btn:hover:not(:disabled){color:var(--text);text-decoration:underline}
@@ -242,3 +242,19 @@ dialog .pref-note{margin:6px 0 0;font-size:13px;min-height:19px}
 .pref input[type=checkbox]:checked::before{transform:translateX(20px);background:var(--ink)}
 .pref input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::backdrop{animation:none!important;transition:none!important}}
+
+/* Earlier games */
+#historyDialog h3{font-size:16px;margin:18px 0 6px}
+.phase-row{display:grid;grid-template-columns:132px 1fr 44px;align-items:center;gap:4px 12px;padding:5px 0;font-size:14px}
+.phase-row strong{text-align:right}
+.phase-row small{grid-column:2/4;font-size:13px;color:var(--muted)}
+.phase-bar{height:8px;border-radius:4px;background:var(--well);overflow:hidden}
+.phase-bar div{height:100%;background:var(--mint)}
+.history-heading{display:flex;align-items:baseline;justify-content:space-between}
+.history-heading .text-btn{font-size:13px}
+.game-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 6px;border-radius:0}
+.game-item:hover{background:#23494e}
+.game-top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.game-top span{color:var(--muted);font-size:14px}
+.game-item small{font-size:13px;color:var(--muted)}
+#gamesFolder{overflow-wrap:anywhere}

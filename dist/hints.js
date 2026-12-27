@@ -10,7 +10,8 @@ import { chooseAdaptiveMove } from './adaptive-choice.js';
 import { choosePetrosian, petrosianHistory } from './petrosian.js';
 import { gameCorpus, moveEvidence } from './game-corpus.js';
 import { SacrificeJudge } from './sacrifice.js';
-import { AccuracyPace, PACE, adaptiveTarget, easeOff, findWin, keepsWin, rivalAccuracy } from './pace.js';
+import { AccuracyPace, PACE, adaptiveFloor, adaptiveTarget, easeOff, findWin, keepsWin, rivalAccuracy } from './pace.js';
+import { Experience } from './experience.js';
 import { LineMemory, rareCorpus } from './line-memory.js';
 
 function evidenceNote(corpus, uci) {
@@ -36,7 +37,7 @@ function slipTaste(style, history) {
 // A request belongs to one board position. Late results must never replace
 // advice for a newer position, even when a new game has the same FEN.
 export class LiveCoach {
-  constructor(engine, onChange = () => {}, { rng = Math.random, tracker = new MistakeTracker(), corpus = gameCorpus, lineMemory = new LineMemory(), judge = new SacrificeJudge(engine) } = {}) {
+  constructor(engine, onChange = () => {}, { rng = Math.random, tracker = new MistakeTracker(), corpus = gameCorpus, lineMemory = new LineMemory(), experience = new Experience(), judge = new SacrificeJudge(engine) } = {}) {
     this.engine = engine;
     this.onChange = onChange;
     this.rng = rng;
@@ -46,6 +47,8 @@ export class LiveCoach {
     this.pace = new AccuracyPace();
     // Lines played in earlier games, so the Sacrifice advice does not repeat them.
     this.lineMemory = lineMemory;
+    // What earlier games taught: moves that failed and phases that need care.
+    this.experience = experience;
     this.remembered = null;
     this.requestId = 0;
     this.state = { status: 'idle' };
@@ -92,12 +95,16 @@ export class LiveCoach {
       const searchOpts = sabotage
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
         : { ...(adaptive ? { skill: 20, time: 900, depth: 16, multiPV: 40 } : { skill: engineSkill, time: profile.time, depth: profile.depth, multiPV }), initialFen, moves: [...moves] };
-      const [result, corpus, historicalMoves] = await Promise.all([
+      const [searched, corpus, historicalMoves] = await Promise.all([
         heaven ? this.engine.council(fen, { initialFen, moves }) : engine.search(fen, searchOpts),
         skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
         sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : [],
       ]);
       if (requestId !== this.requestId) return;
+      // Heaven and the weakened side ignore experience: one is never wrong on
+      // purpose, the other always is.
+      const result = sabotage || heaven || effectiveSkill === 20 ? searched : this.experience.recall(fen, searched);
+      const focus = this.experience.focus(detectPhase(board, moves.length));
       // Undoing a move keeps the searches, so the opponent's level is not lost.
       const win = adaptive ? await findWin(engine, fen, { initialFen, moves }) : null;
       if (requestId !== this.requestId) return;
@@ -130,7 +137,7 @@ export class LiveCoach {
             soundSacrifices: sound,
           });
           this.pace.record(moves, practical, paceBase);
-          if (!selected.brilliant && !win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, used, keep: win?.keep, target: paceBase }) || selected;
+          if (!selected.brilliant && !win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, used, keep: win?.keep, target: paceBase + focus.shift, weakest: focus.weakest, floor: focus.floor }) || selected;
           if (win && !await keepsWin(engine, fen, selected.uci, win, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
           }
@@ -159,15 +166,17 @@ export class LiveCoach {
         if (adaptive) {
           const rival = rivalAccuracy(this.pace, moves);
           this.pace.record(moves, result, paceBase);
-          const target = adaptiveTarget(paceBase, rival, { cp: practical.cp, ply: moves.length });
+          const target = adaptiveTarget(paceBase, rival, { cp: practical.cp, ply: moves.length }) + focus.shift;
           if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > paceBase + 1 ? 'up' : target < paceBase - 1 ? 'down' : 'even' };
-          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, keep: win?.keep, target, taste: slipTaste(style, historicalMoves) }) || selected;
-          if (win && !await keepsWin(engine, fen, selected.uci, win, { initialFen, moves })) {
+          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, keep: win ? 300 : undefined, target, weakest: focus.weakest, floor: focus.floor - 37 + adaptiveFloor(moves.length), gentle: true, taste: slipTaste(style, historicalMoves) }) || selected;
+          if (win && !await keepsWin(engine, fen, selected.uci, win.mate ? win : { ...win, keep: 300 }, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
           }
           if (requestId !== this.requestId) return;
           if (adapted) selected.reason += ` Lawan bermain sekitar ${adapted.rival}% akurat, ${{ up: 'jadi saran diperkuat', down: 'jadi saran dilonggarkan', even: 'jadi saran tetap seimbang' }[adapted.mood]}.`;
         }
+        if (result.learned) selected.reason += ' Langkah yang dulu gagal di posisi ini dihindari.';
+        else if ((adaptive || skill === 'sacrifice') && focus.care >= 1) selected.reason += ' Lebih hati-hati di fase ini karena partai sebelumnya.';
         if(practical.practical?.avoidedRepetition&&practical.candidates.some(candidate=>candidate.move===selected.uci))selected.reason+=' Memilih kelanjutan aktif untuk menghindari pengulangan yang tidak perlu.';
         if(practical.practical?.resetMoveClock)selected.reason+=' Langkah pion atau tangkapan ini menjaga peluang menang menjelang batas 50 langkah.';
       }

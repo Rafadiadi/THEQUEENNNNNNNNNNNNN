@@ -132,8 +132,8 @@ for (const n of [0, 2, 4, 6]) { good.record(...at(n, 30)); loose.record(...at(n,
 const strongRival = rivalAccuracy(good, sofar), weakRival = rivalAccuracy(loose, sofar);
 assert.equal(strongRival.count, 3);
 assert.ok(strongRival.mean > 95 && weakRival.mean < strongRival.mean - 10, 'loose replies are noticed');
-assert.ok(adaptiveTarget(75, strongRival) > 75 && adaptiveTarget(75, weakRival) < adaptiveTarget(75, strongRival));
-assert.equal(adaptiveTarget(75, { mean: null, count: 0 }), 75);
+assert.ok(adaptiveTarget(75, strongRival) >= 75 && adaptiveTarget(75, weakRival) < adaptiveTarget(75, strongRival));
+assert.ok(adaptiveTarget(75, { mean: 99, count: 40 }, { cp: 0, ply: 60 }) <= 77, 'never climbs out of the eighties');
 assert.ok(adaptiveTarget(75, weakRival, { cp: 0, ply: 30 }) > adaptiveTarget(75, weakRival, { cp: 300, ply: 30 }), 'no lead yet: play stronger');
 for (const style of ['objective', 'counterattack', 'nakamura', 'petrosian', 'tal']) {
   const mate = { bestmove: 'e1g1', cp: 100000, mate: 3, depth: 20, candidates: [{ move: 'e1g1', cp: 100000, mate: 3, depth: 20 }, { move: 'h2h3', cp: 700, mate: null, depth: 20 }] };

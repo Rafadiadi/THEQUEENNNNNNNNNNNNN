@@ -5,14 +5,14 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
-const TITLE: &str = "Pion — Chess Lab";
+const TITLE: &str = "Crescendo";
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![app_info, set_auto_update, check_update])
+        .invoke_handler(tauri::generate_handler![app_info, set_auto_update, check_update, save_game, games_folder, open_games])
         .setup(|app| {
             let handle = app.handle().clone();
             // Links to other sites open in the normal browser.
@@ -37,7 +37,7 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("Pion gagal dibuka");
+        .expect("Crescendo gagal dibuka");
 }
 
 // The choice lives outside the page, because the check runs before it loads.
@@ -70,6 +70,37 @@ fn set_auto_update(app: AppHandle, enabled: bool) -> Result<(), String> {
     Ok(())
 }
 
+// Finished games are kept as ordinary files, where other chess programs find them.
+fn games(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    app.path().document_dir().map(|folder| folder.join("Crescendo").join("Games")).map_err(|error| error.to_string())
+}
+
+// The page chooses the name, so it may only be a plain .pgn name in that folder.
+fn plain_name(name: &str) -> bool {
+    name.len() <= 120 && name.ends_with(".pgn") && !name.starts_with('.')
+        && name.chars().all(|letter| letter.is_ascii_alphanumeric() || "-_.".contains(letter))
+}
+
+#[tauri::command]
+fn save_game(app: AppHandle, name: String, pgn: String) -> Result<(), String> {
+    if !plain_name(&name) || pgn.len() > 1_000_000 { return Err("invalid game file".into()); }
+    let folder = games(&app)?;
+    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    std::fs::write(folder.join(name), pgn).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn games_folder(app: AppHandle) -> Result<String, String> {
+    games(&app).map(|folder| folder.display().to_string())
+}
+
+#[tauri::command]
+fn open_games(app: AppHandle) -> Result<(), String> {
+    let folder = games(&app)?;
+    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    app.opener().open_path(folder.display().to_string(), None::<&str>).map_err(|error| error.to_string())
+}
+
 // True when a newer version exists and the player chose to wait.
 #[tauri::command]
 async fn check_update(app: AppHandle) -> Result<bool, String> {
@@ -82,7 +113,7 @@ async fn update(app: &AppHandle) -> Result<bool, Box<dyn std::error::Error + Sen
     let Some(update) = app.updater()?.check().await? else { return Ok(false) };
     let (answer, answered) = std::sync::mpsc::channel();
     app.dialog()
-        .message(format!("Pion versi {} sudah tersedia. Unduh dan pasang sekarang?\n\nPion akan ditutup sebentar saat memasang, lalu terbuka lagi. Permainanmu tetap tersimpan.", update.version))
+        .message(format!("Crescendo versi {} sudah tersedia. Unduh dan pasang sekarang?\n\nPion akan ditutup sebentar saat memasang, lalu terbuka lagi. Permainanmu tetap tersimpan.", update.version))
         .title("Versi baru")
         .buttons(MessageDialogButtons::OkCancelCustom("Perbarui".into(), "Nanti".into()))
         .show(move |yes| { let _ = answer.send(yes); });
@@ -102,8 +133,19 @@ async fn update(app: &AppHandle) -> Result<bool, Box<dyn std::error::Error + Sen
     ).await;
     if let Err(error) = result {
         title(TITLE);
-        app.dialog().message("Pembaruan gagal diunduh. Versi ini tetap bisa dipakai; coba lagi saat membuka Pion berikutnya.").title("Pembaruan gagal").show(|_| {});
+        app.dialog().message("Pembaruan gagal diunduh. Versi ini tetap bisa dipakai; coba lagi saat membuka Crescendo berikutnya.").title("Pembaruan gagal").show(|_| {});
         return Err(error.into());
     }
     app.restart();
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn only_plain_names_are_saved() {
+        assert!(super::plain_name("2026-12-27_1405_Kamu-vs-Reckless_1-0.pgn"));
+        for name in ["../a.pgn", "a/b.pgn", "a\\b.pgn", "C:a.pgn", ".pgn", "a.exe", "a.pgn.exe"] {
+            assert!(!super::plain_name(name), "{name}");
+        }
+    }
 }

@@ -1,13 +1,17 @@
 {
+  "name": "crescendo-chess",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chess trainer with five engines, for the browser and Windows",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "npm run test:engines && npm run test:logic",
+    "test:engines": "node tests/engine-check.mjs reckless && node tests/engine-check.mjs stockfish && node tests/engine-check.mjs plentychess && node tests/engine-check.mjs obsidian && node tests/engine-check.mjs lc0",
+    "test:logic": "node tests/hints-check.mjs && node tests/draws-check.mjs && node tests/counterplay-check.mjs && node tests/nakamura-check.mjs && node tests/tal-check.mjs && node tests/experience-check.mjs && node tests/games-check.mjs && node tests/humanize-check.mjs && node tests/modes-check.mjs && node tests/board3d-check.mjs"
+  },
   "dependencies": {
     "chess.js": "1.4.0"
-  },
-  "name": "pion-chess-lab",
-  "private": true,
-  "description": "Desktop chess trainer with five selectable engines",
-  "scripts": {
-    "test": "node tests/engine-check.mjs && node tests/engine-check.mjs stockfish && node tests/engine-check.mjs plentychess && node tests/engine-check.mjs obsidian && node tests/engine-check.mjs lc0 && node tests/hints-check.mjs && node tests/draws-check.mjs && node tests/counterplay-check.mjs && node tests/nakamura-check.mjs && node tests/tal-check.mjs && node tests/humanize-check.mjs && node tests/modes-check.mjs && node tests/board3d-check.mjs",
-    "start": "node scripts/serve.mjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

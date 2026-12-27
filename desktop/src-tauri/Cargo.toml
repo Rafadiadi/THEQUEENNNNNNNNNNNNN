@@ -1,7 +1,7 @@
 [package]
-name = "pion"
-version = "1.0.0"
-description = "Pion chess trainer"
+name = "crescendo"
+version = "2.0.0"
+description = "Crescendo chess trainer"
 edition = "2021"
 license = "GPL-3.0-or-later"
 

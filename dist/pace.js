@@ -21,7 +21,17 @@ export class AccuracyPace {
     const candidates = result.candidates || [];
     if (!candidates.length) return;
     const scores = new Map(candidates.map(candidate => [candidate.move, score(candidate)]));
-    this.seen.set(moves.length, { base, line: moves.join(' '), scores, best: Math.max(...scores.values()), worst: Math.min(...scores.values()) });
+    this.seen.set(moves.length, { base, bestmove: result.bestmove, line: moves.join(' '), scores, best: Math.max(...scores.values()), worst: Math.min(...scores.values()) });
+  }
+  // The turns of one colour in this game, for Experience.
+  turns(moves, fens, color) {
+    const turns = [];
+    for (let ply = 0; ply < moves.length; ply++) {
+      const entry = this.seen.get(ply);
+      if (fens[ply]?.split(' ')[1] !== color || !entry || entry.line !== moves.slice(0, ply).join(' ')) continue;
+      turns.push({ ply, fen: fens[ply], played: moves[ply], best: entry.bestmove, before: entry.best, after: entry.scores.get(moves[ply]) ?? entry.worst });
+    }
+    return turns;
   }
   average(moves, base = PACE.target) {
     let sum = 0, count = 0;
@@ -56,15 +66,18 @@ export function rivalAccuracy(pace, moves) {
   return { mean: count ? sum / weight : null, count };
 }
 
-// The Adaptive target: the normal pace, raised against accurate play and
-// lowered against loose play. It also rises after the opening while there is no
-// lead yet, so matching a weak opponent still leads to a win. The limits keep
-// the review in the eighties.
+// The Adaptive target: the normal pace, raised a little against accurate play or
+// while there is no lead after the opening, lowered against loose play. The two
+// reasons do not add up, so the review stays near eighty percent.
 export function adaptiveTarget(base, rival, { cp = 0, ply = 0 } = {}) {
   const trust = Math.min(1, rival.count / 6);
-  const mirror = rival.mean == null ? 0 : trust * Math.max(-3, Math.min(5, (rival.mean - 82) * 0.5));
-  return base + mirror + (ply >= 16 && cp < 120 ? 6 : 0);
+  const mirror = rival.mean == null ? 0 : trust * Math.max(-3, Math.min(2, (rival.mean - 82) * 0.4));
+  return base - 1 + (ply >= 16 && cp < 120 ? Math.max(mirror, 1.5) : mirror);
 }
+
+// The lowest winning chance an Adaptive slip may leave. It sinks during the game:
+// little may be lost in the opening, more when the endgame is near.
+export const adaptiveFloor = ply => Math.max(24, 44 - ply * 0.3);
 
 // A won position must stay won. The wide search behind the advice is shallow, so
 // one deeper line decides whether the position is won and how much may be given
@@ -93,18 +106,21 @@ export async function keepsWin(engine, fen, uci, win, { initialFen, moves = [] }
 
 // Replaces a strong pick by a weaker one when the average runs above the
 // target. Returns null when the strong pick should stand.
-export function easeOff(fen, result, { mean, count }, { target = PACE.target, rng = Math.random, used = () => 0, keep = -Infinity, taste = null } = {}) {
+export function easeOff(fen, result, { mean, count }, { target = PACE.target, rng = Math.random, used = () => 0, keep = -Infinity, taste = null, weakest = 36, floor = 37, gentle = false } = {}) {
   if (mean == null || count < 2 || mean <= target || result.mate != null) return null;
   const candidates = (result.candidates || []).filter(candidate => candidate.mate == null || candidate.mate > 0);
   if (candidates.length < 2) return null;
   const best = Math.max(...candidates.map(score));
   // Slips belong in equal or better positions. Behind, the advice is serious:
   // a lost game is no fun, and every move in it counts as accurate anyway.
-  const floor = 37;
-  const wanted = Math.max(40, target - (mean - target) * Math.min(count, 8));
+  // Gentle: without a clear lead only small steps, so that many of them fit into
+  // a game. One big slip early on would decide it and leave nothing to give.
+  const small = gentle && winPercent(best) < 60;
+  const mildest = small ? Math.max(weakest, 58) : weakest;
+  const wanted = Math.max(small ? 68 : 40, target - (mean - target) * Math.min(count, 8));
   const pool = candidates
     .map(candidate => ({ ...candidate, accuracy: accuracyOf(best, score(candidate)) }))
-    .filter(candidate => candidate.mate == null && candidate.cp >= keep && winPercent(candidate.cp) >= floor && candidate.accuracy >= 36 && candidate.accuracy <= 92);
+    .filter(candidate => candidate.mate == null && candidate.cp >= keep && winPercent(candidate.cp) >= floor && candidate.accuracy >= mildest && candidate.accuracy <= 92);
   if (!pool.length) return null;
   const board = new Chess(fen);
   const lively = move => {

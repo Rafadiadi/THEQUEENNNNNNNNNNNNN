@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Pion",
-  "version": "1.1.0",
+  "productName": "Crescendo",
+  "version": "2.0.0",
   "identifier": "com.rafadiadi.pion",
   "build": {
     "frontendDist": "../site"
@@ -35,7 +35,8 @@
         "languages": [
           "Indonesian"
         ],
-        "compression": "zlib"
+        "compression": "zlib",
+        "installerHooks": "hooks.nsh"
       }
     },
     "resources": {
@@ -46,7 +47,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwRDQzNDA4NTY5QzExMUYKUldRZkVaeFdDRFRVMERiYTJCVHFlaG1MUVlOcjVOaHhYa3AyQkxuaVBOQm9EV3l3VmhsMDZ1Y0sK",
       "endpoints": [
-        "https://github.com/Rafadiadi/THEQUEENNNNNNNNNNNNN/releases/latest/download/latest.json"
+        "https://github.com/Rafadiadi/crescendo-chess/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

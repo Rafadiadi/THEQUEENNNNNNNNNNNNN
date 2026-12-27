@@ -1,7 +1,7 @@
 // Preferences of this device. Everything here takes effect at once and is
 // stored in the browser; unknown or damaged values fall back to the defaults.
 const KEY = 'pion-settings';
-export const DEFAULTS = { sound: false, volume: 50, celebrate: true, showMoves: true, autoQueen: false };
+export const DEFAULTS = { sound: false, volume: 50, celebrate: true, showMoves: true, autoQueen: false, learn: true, savePgn: true };
 
 export class Settings {
   constructor(storage = null) {
@@ -27,9 +27,9 @@ export function resetPreferences(storage) {
 }
 
 // Wires the dialog. `invoke` exists only in the Windows app.
-export function setupSettings({ settings, invoke = null, onView, currentView, onChange, forgetLines, reload, storage }) {
+export function setupSettings({ settings, invoke = null, onView, currentView, onChange, forgetLines, forgetLessons, reload, storage }) {
   const $ = id => document.getElementById(id);
-  const switches = { setSound: 'sound', setCelebrate: 'celebrate', setShowMoves: 'showMoves', setAutoQueen: 'autoQueen' };
+  const switches = { setSound: 'sound', setCelebrate: 'celebrate', setShowMoves: 'showMoves', setAutoQueen: 'autoQueen', setLearn: 'learn', setSavePgn: 'savePgn' };
   const show = () => {
     for (const [id, name] of Object.entries(switches)) $(id).checked = settings[name];
     $('setView').value = currentView();
@@ -42,24 +42,30 @@ export function setupSettings({ settings, invoke = null, onView, currentView, on
   $('setVolume').oninput = () => { settings.set('volume', Number($('setVolume').value)); show(); };
   $('setVolume').onchange = () => onChange('volume');
   $('forgetLines').onclick = () => { forgetLines(); $('forgetStatus').textContent = 'Sudah dilupakan.'; };
-  // Resetting needs a second click on the same button.
-  let armed = false;
-  const disarm = () => { armed = false; $('resetSettings').textContent = 'Kembalikan'; };
+  // Deleting and resetting need a second click on the same button.
+  let armed = false, erasing = false;
+  const disarm = () => { armed = erasing = false; $('resetSettings').textContent = 'Kembalikan'; $('forgetLessons').textContent = 'Hapus'; };
+  $('forgetLessons').onclick = () => {
+    if (!erasing) { erasing = true; $('forgetLessons').textContent = 'Klik lagi untuk yakin'; return; }
+    forgetLessons(); disarm(); $('lessonStatus').textContent = 'Riwayat dan pelajaran sudah dihapus.';
+  };
   $('resetSettings').onclick = () => {
     if (!armed) { armed = true; $('resetSettings').textContent = 'Klik lagi untuk yakin'; return; }
     resetPreferences(storage); reload();
   };
-  $('settingsBtn').onclick = () => { disarm(); $('forgetStatus').textContent = ''; $('updateStatus').textContent = ''; show(); $('settingsDialog').showModal(); };
+  $('settingsBtn').onclick = () => { disarm(); $('forgetStatus').textContent = ''; $('lessonStatus').textContent = ''; $('updateStatus').textContent = ''; show(); $('settingsDialog').showModal(); };
 
   if (!invoke) return;
   $('appSettings').hidden = false;
+  invoke('games_folder').then(folder => { $('gamesFolder').textContent = folder; }).catch(() => {});
+  $('openGames').onclick = () => invoke('open_games').catch(() => { $('gamesFolder').textContent = 'Folder partai tidak bisa dibuka.'; });
   invoke('app_info').then(({ version, autoUpdate }) => { $('appVersion').textContent = `Versi ${version}`; $('setAutoUpdate').checked = autoUpdate; }).catch(() => {});
   $('setAutoUpdate').onchange = () => invoke('set_auto_update', { enabled: $('setAutoUpdate').checked }).catch(() => { $('updateStatus').textContent = 'Pilihan ini gagal disimpan.'; });
   $('checkUpdate').onclick = async () => {
     $('checkUpdate').disabled = true;
     $('updateStatus').textContent = 'Mengecek…';
     try { $('updateStatus').textContent = await invoke('check_update') ? 'Pembaruan ditunda.' : 'Ini sudah versi terbaru.'; }
-    catch { $('updateStatus').textContent = 'Pembaruan tidak bisa dicek. Periksa koneksi internet, lalu coba lagi.'; }
+    catch { $('updateStatus').textContent = 'Pembaruan tidak bisa dicek. Bisa karena internet terputus atau GitHub sedang tidak menjawab.'; }
     $('checkUpdate').disabled = false;
   };
 }
