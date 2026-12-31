@@ -91,10 +91,17 @@ export class Experience {
     return { ...result, bestmove: next.move, cp: next.cp, mate: next.mate, depth: next.depth, pv: next.pv, candidates, learned: true };
   }
 
+  // Extra care, up to one step, for the colour that has been doing clearly worse.
+  handicap(color) {
+    const mean = side => { const list = this.games.filter(game => game.color === side && Number.isFinite(game.accuracy)).slice(-15).map(game => game.accuracy); return list.length < 4 ? null : list.reduce((a, b) => a + b, 0) / list.length; };
+    const own = mean(color), other = mean(color === 'w' ? 'b' : 'w');
+    return own == null || other == null || other - own < 3 ? 0 : Math.min(1, (other - own) / 6);
+  }
+
   // How the accuracy is spread over a game. A careful phase gets a higher target
   // and smaller slips; the other phases pay for it, so the average stays.
-  focus(phase) {
-    const care = this.care[phase] || 0, others = PHASES.filter(name => name !== phase).reduce((sum, name) => sum + this.care[name], 0);
+  focus(phase, color = null) {
+    const care = Math.min(3, (this.care[phase] || 0) + (color ? this.handicap(color) : 0)), others = PHASES.filter(name => name !== phase).reduce((sum, name) => sum + this.care[name], 0);
     return { care, shift: Math.max(-4, Math.min(10, care * 4 - others)), weakest: 36 + 15 * care, floor: 37 + 4 * care };
   }
 

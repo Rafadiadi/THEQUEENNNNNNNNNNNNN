@@ -57,3 +57,23 @@ assert.match(coach.state.reason, /dulu gagal/);
 const review = turnsFromReview(game.history({ verbose: true }), [{ white: 20, bestmove: 'e2e4' }, { white: 20 }, { white: 25, bestmove: 'g1f3' }, { white: -160 }], 'w');
 assert.deepEqual(review.map(item => [item.before, item.after]), [[20, 20], [25, -160]]);
 console.log('PASS: the coach avoids a move that failed in an earlier game.');
+
+// The Adaptive level never throws a level game away: a move that looks fine to
+// the wide search but loses a piece is replaced, one that costs little stays.
+const { allowedLoss, isSafe } = await import('../dist/pace.js');
+const quietFen = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+const answers = cp => ({ search: async () => ({ bestmove: 'a7a6', cp, mate: null, depth: 18 }) });
+const even = { bestmove: 'e1g1', cp: 20, mate: null, depth: 20 }, setting = { initialFen: quietFen, moves: [] };
+assert.equal(await isSafe(answers(300), quietFen, 'f3e5', even, setting), false, 'losing a piece is refused');
+assert.equal(await isSafe(answers(10), quietFen, 'd2d3', even, setting), true, 'a small step is allowed');
+assert.equal(await isSafe(answers(300), quietFen, 'e1g1', even, setting), true, 'the best move needs no check');
+assert.ok(allowedLoss(50, 3) < allowedLoss(50, 0) && allowedLoss(45) < allowedLoss(50), 'stricter with care and when behind');
+
+// Only the colour that does clearly worse gets extra care.
+const sided = new Experience();
+sided.games = Array.from({ length: 10 }, (_, i) => ({ color: i % 2 ? 'w' : 'b', accuracy: i % 2 ? 86 : 94 }));
+assert.ok(sided.focus('opening', 'w').care > sided.focus('opening', 'b').care);
+assert.equal(sided.handicap('b'), 0);
+sided.games.length = 5;
+assert.equal(sided.handicap('w'), 0, 'too few games say nothing');
+console.log('PASS: Adaptive refuses costly slips and is more careful with the weaker colour.');

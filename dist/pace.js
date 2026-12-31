@@ -79,16 +79,43 @@ export function adaptiveTarget(base, rival, { cp = 0, ply = 0 } = {}) {
 // little may be lost in the opening, more when the endgame is near.
 export const adaptiveFloor = ply => Math.max(24, 44 - ply * 0.3);
 
-// A won position must stay won. The wide search behind the advice is shallow, so
-// one deeper line decides whether the position is won and how much may be given
-// away. Returns null when it is not won.
-export const WON = 500;
-export async function findWin(engine, fen, { initialFen, moves = [] } = {}) {
+// The wide search behind the advice is shallow, so one deeper line decides how
+// good the position really is.
+export async function lookDeeper(engine, fen, { initialFen, moves = [] } = {}) {
   if (moves.length < 4) return null;
   engine = await (engine.guard?.() ?? engine);
   const deep = await engine.search(fen, { skill: 20, time: 700, depth: 20, initialFen, moves: [...moves] });
-  if (!deep.bestmove || !(deep.mate > 0 || (deep.mate == null && deep.cp >= WON))) return null;
+  return deep.bestmove ? deep : null;
+}
+
+// A won position must stay won: this says how much may be given away. Returns
+// null when it is not won.
+export const WON = 500;
+export const winIn = deep => {
+  if (!deep || !(deep.mate > 0 || (deep.mate == null && deep.cp >= WON))) return null;
   return { uci: deep.bestmove, cp: deep.cp, mate: deep.mate, depth: deep.depth, keep: deep.mate ? Infinity : 400 };
+};
+export const findWin = async (engine, fen, context) => winIn(await lookDeeper(engine, fen, context));
+
+// What a move may really cost at the Adaptive level, in winning chances: a small
+// step in a level game, a larger one while clearly ahead, next to nothing when
+// behind. `care` (0 to 3) makes it stricter. Without this check a move that looks
+// slightly worse to the wide search can lose a piece.
+const chances = result => winPercent(score(result));
+export function allowedLoss(before, care = 0) {
+  const room = before >= 70 ? Math.min(9, before - 61) : before - 45;
+  return Math.max(2.5, Math.min(before >= 70 ? 9 : 7, room)) / (1 + care / 3);
+}
+export async function isSafe(engine, fen, uci, deep, { initialFen, moves = [], care = 0 } = {}) {
+  if (uci === deep.bestmove) return true;
+  const board = new Chess(fen);
+  board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  if (board.isCheckmate()) return true;
+  const before = chances(deep), allowed = allowedLoss(before, care);
+  if (board.isDraw()) return before - 50 <= allowed;
+  engine = await (engine.guard?.() ?? engine);
+  const reply = await engine.search(board.fen(), { skill: 20, time: 450, depth: 18, initialFen: initialFen || fen, moves: [...moves, uci] });
+  return before - (100 - chances(reply)) <= allowed;
 }
 
 // Looks at the position after the chosen move: does it still win?
@@ -116,8 +143,8 @@ export function easeOff(fen, result, { mean, count }, { target = PACE.target, rn
   // Gentle: without a clear lead only small steps, so that many of them fit into
   // a game. One big slip early on would decide it and leave nothing to give.
   const small = gentle && winPercent(best) < 60;
-  const mildest = small ? Math.max(weakest, 58) : weakest;
-  const wanted = Math.max(small ? 68 : 40, target - (mean - target) * Math.min(count, 8));
+  const mildest = small ? Math.max(weakest, 70) : weakest;
+  const wanted = Math.max(small ? 76 : 40, target - (mean - target) * Math.min(count, 8));
   const pool = candidates
     .map(candidate => ({ ...candidate, accuracy: accuracyOf(best, score(candidate)) }))
     .filter(candidate => candidate.mate == null && candidate.cp >= keep && winPercent(candidate.cp) >= floor && candidate.accuracy >= mildest && candidate.accuracy <= 92);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The Adaptif level no longer gives away level games: every move it advises is checked once more with a deeper search, and one that costs too much is replaced.
+- The coach is more careful for the colour that has been doing clearly worse.
+
 ## 2.0.0
 
 - New name: Pion is now Crescendo, with a new icon. Installed copies update themselves; games and settings stay.

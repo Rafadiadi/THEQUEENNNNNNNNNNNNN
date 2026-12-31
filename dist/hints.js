@@ -10,7 +10,7 @@ import { chooseAdaptiveMove } from './adaptive-choice.js';
 import { choosePetrosian, petrosianHistory } from './petrosian.js';
 import { gameCorpus, moveEvidence } from './game-corpus.js';
 import { SacrificeJudge } from './sacrifice.js';
-import { AccuracyPace, PACE, adaptiveFloor, adaptiveTarget, easeOff, findWin, keepsWin, rivalAccuracy } from './pace.js';
+import { AccuracyPace, PACE, adaptiveFloor, adaptiveTarget, easeOff, findWin, isSafe, keepsWin, lookDeeper, rivalAccuracy, winIn } from './pace.js';
 import { Experience } from './experience.js';
 import { LineMemory, rareCorpus } from './line-memory.js';
 
@@ -104,9 +104,9 @@ export class LiveCoach {
       // Heaven and the weakened side ignore experience: one is never wrong on
       // purpose, the other always is.
       const result = sabotage || heaven || effectiveSkill === 20 ? searched : this.experience.recall(fen, searched);
-      const focus = this.experience.focus(detectPhase(board, moves.length));
+      const focus = this.experience.focus(detectPhase(board, moves.length), turn);
       // Undoing a move keeps the searches, so the opponent's level is not lost.
-      const win = adaptive ? await findWin(engine, fen, { initialFen, moves }) : null;
+      const deep = adaptive ? await lookDeeper(engine, fen, { initialFen, moves }) : null, win = winIn(deep);
       if (requestId !== this.requestId) return;
       let adapted = null;
       let selected;
@@ -168,9 +168,19 @@ export class LiveCoach {
           this.pace.record(moves, result, paceBase);
           const target = adaptiveTarget(paceBase, rival, { cp: practical.cp, ply: moves.length }) + focus.shift;
           if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > paceBase + 1 ? 'up' : target < paceBase - 1 ? 'down' : 'even' };
+          const natural = selected;
           if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, keep: win ? 300 : undefined, target, weakest: focus.weakest, floor: focus.floor - 37 + adaptiveFloor(moves.length), gentle: true, taste: slipTaste(style, historicalMoves) }) || selected;
           if (win && !await keepsWin(engine, fen, selected.uci, win.mate ? win : { ...win, keep: 300 }, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
+          }
+          // A level game is not thrown away: the move is looked at once more, then
+          // the one before easing off, and if both cost too much the best is advised.
+          if (deep && !win) {
+            const context = { initialFen, moves, care: focus.care };
+            if (!await isSafe(engine, fen, selected.uci, deep, context)) {
+              selected = natural.uci !== selected.uci && await isSafe(engine, fen, natural.uci, deep, context) ? natural
+                : { uci: deep.bestmove, cp: deep.cp, mate: deep.mate, depth: deep.depth, loss: 0, mistakeType: 'none', reason: 'Langkah terkuat: pilihan yang lebih longgar terlalu merugikan di sini.' };
+            }
           }
           if (requestId !== this.requestId) return;
           if (adapted) selected.reason += ` Lawan bermain sekitar ${adapted.rival}% akurat, ${{ up: 'jadi saran diperkuat', down: 'jadi saran dilonggarkan', even: 'jadi saran tetap seimbang' }[adapted.mood]}.`;
