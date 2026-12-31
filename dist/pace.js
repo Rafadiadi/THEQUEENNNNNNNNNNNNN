@@ -66,12 +66,15 @@ export function rivalAccuracy(pace, moves) {
   return { mean: count ? sum / weight : null, count };
 }
 
+// How loosely the other side plays: 0 against accurate play, 1 against very weak play.
+export const looseness = rival => rival.mean == null ? 0 : Math.min(1, rival.count / 6) * Math.max(0, Math.min(1, (90 - rival.mean) / 14));
+
 // The Adaptive target: the normal pace, raised a little against accurate play or
-// while there is no lead after the opening, lowered against loose play. The two
-// reasons do not add up, so the review stays near eighty percent.
+// while there is no lead after the opening, lowered clearly against loose play.
+// The two reasons do not add up.
 export function adaptiveTarget(base, rival, { cp = 0, ply = 0 } = {}) {
   const trust = Math.min(1, rival.count / 6);
-  const mirror = rival.mean == null ? 0 : trust * Math.max(-3, Math.min(2, (rival.mean - 82) * 0.4));
+  const mirror = rival.mean == null ? 0 : trust * Math.max(-12, Math.min(2, (rival.mean - 82) * 0.8));
   return base - 1 + (ply >= 16 && cp < 120 ? Math.max(mirror, 1.5) : mirror);
 }
 
@@ -99,19 +102,20 @@ export const findWin = async (engine, fen, context) => winIn(await lookDeeper(en
 
 // What a move may really cost at the Adaptive level, in winning chances: a small
 // step in a level game, a larger one while clearly ahead, next to nothing when
-// behind. `care` (0 to 3) makes it stricter. Without this check a move that looks
+// behind. Against loose play (`loose`, 0 to 1) more of a lead may go, but never
+// the balance. `care` (0 to 3) makes it stricter. Without this check a move that looks
 // slightly worse to the wide search can lose a piece.
 const chances = result => winPercent(score(result));
-export function allowedLoss(before, care = 0) {
-  const room = before >= 70 ? Math.min(9, before - 61) : before - 45;
-  return Math.max(2.5, Math.min(before >= 70 ? 9 : 7, room)) / (1 + care / 3);
+export function allowedLoss(before, care = 0, loose = 0) {
+  const ahead = before >= 70, room = before - (ahead ? 61 - 11 * loose : 45 - 2 * loose);
+  return Math.max(2.5, Math.min((ahead ? 9 : 7) + (ahead ? 16 : 4) * loose, room)) / (1 + care / 3 * (1 - loose / 2));
 }
-export async function isSafe(engine, fen, uci, deep, { initialFen, moves = [], care = 0 } = {}) {
+export async function isSafe(engine, fen, uci, deep, { initialFen, moves = [], care = 0, loose = 0 } = {}) {
   if (uci === deep.bestmove) return true;
   const board = new Chess(fen);
   board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
   if (board.isCheckmate()) return true;
-  const before = chances(deep), allowed = allowedLoss(before, care);
+  const before = chances(deep), allowed = allowedLoss(before, care, loose);
   if (board.isDraw()) return before - 50 <= allowed;
   engine = await (engine.guard?.() ?? engine);
   const reply = await engine.search(board.fen(), { skill: 20, time: 450, depth: 18, initialFen: initialFen || fen, moves: [...moves, uci] });

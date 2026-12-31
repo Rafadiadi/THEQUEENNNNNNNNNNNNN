@@ -60,7 +60,7 @@ console.log('PASS: the coach avoids a move that failed in an earlier game.');
 
 // The Adaptive level never throws a level game away: a move that looks fine to
 // the wide search but loses a piece is replaced, one that costs little stays.
-const { allowedLoss, isSafe } = await import('../dist/pace.js');
+const { allowedLoss, isSafe, looseness } = await import('../dist/pace.js');
 const quietFen = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
 const answers = cp => ({ search: async () => ({ bestmove: 'a7a6', cp, mate: null, depth: 18 }) });
 const even = { bestmove: 'e1g1', cp: 20, mate: null, depth: 20 }, setting = { initialFen: quietFen, moves: [] };
@@ -68,6 +68,12 @@ assert.equal(await isSafe(answers(300), quietFen, 'f3e5', even, setting), false,
 assert.equal(await isSafe(answers(10), quietFen, 'd2d3', even, setting), true, 'a small step is allowed');
 assert.equal(await isSafe(answers(300), quietFen, 'e1g1', even, setting), true, 'the best move needs no check');
 assert.ok(allowedLoss(50, 3) < allowedLoss(50, 0) && allowedLoss(45) < allowedLoss(50), 'stricter with care and when behind');
+
+// Against loose play a lead may shrink, but a level game still stays level.
+const weak = looseness({ mean: 74, count: 10 });
+assert.equal(weak, 1); assert.equal(looseness({ mean: 95, count: 10 }), 0); assert.equal(looseness({ mean: null, count: 0 }), 0);
+assert.ok(allowedLoss(85, 0, weak) > 2 * allowedLoss(85, 0, 0));
+for (let before = 45; before <= 100; before++) assert.ok(before - allowedLoss(before, 0, weak) >= 42, 'never from safe to lost');
 
 // Only the colour that does clearly worse gets extra care.
 const sided = new Experience();
