@@ -294,7 +294,7 @@ function renderHint() {
   $('hintToggle').textContent=hintsEnabled?'Aktif':'Nonaktif';
   $('hintToggle').setAttribute('aria-label',hintsEnabled?'Nonaktifkan rekomendasi langkah':'Aktifkan rekomendasi langkah');
   $('hintResult').hidden=!hint;
-  $('selectHintBtn').disabled=!hint;
+  $('selectHintBtn').disabled=$('playHintBtn').disabled=!hint;
   $('retryHintBtn').hidden=true;
   $('hintCard').classList.toggle('hint-ready',Boolean(hint));
   $('hintCard').classList.toggle('hint-brilliant',Boolean(hint?.brilliant));
@@ -640,6 +640,8 @@ $('hintToggle').onclick=()=>{hintsEnabled=!hintsEnabled;try{localStorage.setItem
 $('hintLevel').onchange=()=>{hintSkill=parseSkill($('hintLevel').value,20);try{localStorage.setItem('pion-hint-level',String(hintSkill));}catch{}coach.clear();renderBoard();renderHint();refreshHint();};
 $('hintStyle').onchange=()=>{const v=$('hintStyle').value;hintStyle=['objective','nakamura','petrosian','tal','sabotage-top'].includes(v)?v:'counterattack';try{localStorage.setItem('pion-hint-style',hintStyle);}catch{}coach.clear();renderBoard();renderHint();refreshHint();};
 $('favorBottom').onchange=()=>{favorBottom=$('favorBottom').checked;sidePolicyRevision++;try{localStorage.setItem('pion-favor-bottom',String(favorBottom));}catch{}coach.clear();render();refreshHint();};
+// Plays the advised move at once, promotion included.
+$('playHintBtn').onclick=()=>{const hint=currentHint();if(hint)makeHumanMove({from:hint.move.from,to:hint.move.to,promotion:hint.move.promotion});};
 $('selectHintBtn').onclick=()=>{const hint=currentHint();if(!hint)return;selected=hint.move.from;renderBoard();$('board').querySelector(`[data-square="${hint.move.from}"]`)?.focus();};
 $('retryHintBtn').onclick=()=>refreshHint();
 function renderSound() {$('soundBtn').setAttribute('aria-pressed',String(settings.sound));$('soundBtn').setAttribute('aria-label',settings.sound?'Matikan suara langkah':'Aktifkan suara langkah');}

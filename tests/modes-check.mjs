@@ -340,4 +340,24 @@ assert.equal(localStorage.getItem('pion-settings'), null);
 assert.equal(localStorage.getItem('pion-session-v1'), session, 'the game stays');
 console.log('PASS: settings apply at once, repair damaged values and reset without touching the game.');
 await flush();
+
+// One press plays the advised move, promotion included, and only for the
+// position on the board.
+change('playMode', 'manual');
+if ($('hintToggle').getAttribute('aria-pressed') !== 'true') $('hintToggle').click();
+change('hintLevel', '20');
+$('importText').value = '7k/P7/8/8/8/8/8/K7 w - - 0 1'; $('confirmImport').click();
+await flush();
+assert.equal($('playHintBtn').disabled, true, 'nothing to play while the coach thinks');
+$('playHintBtn').click();
+assert.equal(new Chess(saved().fen).turn(), 'w');
+for (let i = 0; i < 5 && $('playHintBtn').disabled; i++) { pending()?.reply('a7a8q'); await flush(); }
+assert.equal($('playHintBtn').disabled, false);
+$('playHintBtn').click();
+assert.equal(new Chess(saved().fen).get('a8').type, 'q', 'the advised move is played');
+$('playHintBtn').click();
+assert.equal(new Chess(saved().fen).turn(), 'b', 'a second press does not play again');
+console.log('PASS: one button plays the advised move.');
+$('hintToggle').click();
+await flush();
 dom.window.close();

@@ -108,6 +108,7 @@ h1,h2,h3{font-family:var(--display);font-weight:650;line-height:1.2;margin:0}
 .hint-main strong{font:750 46px/1.1 var(--display);letter-spacing:-.03em;color:var(--accent);transform-origin:50% 100%}
 .hint-main span{font-size:15px}
 .hint-reason{font-size:14px;margin:6px 0 0}
+.hint-play{margin:10px 0 8px}
 .hint-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hint-bottom small{font-size:13px;color:var(--muted)}
 .hint-bottom .text-btn{white-space:nowrap;color:var(--accent)}

@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 - The Adaptif level no longer gives away level games: every move it advises is checked once more with a deeper search, and one that costs too much is replaced.
 - It follows the opponent more closely: against loose play the advice loosens too and may give back part of a lead, but not the balance.
+- New button "Jalankan langkah ini" in the advice panel plays the advised move with one press.
 - The coach is more careful for the colour that has been doing clearly worse.
 
 ## 2.0.0
