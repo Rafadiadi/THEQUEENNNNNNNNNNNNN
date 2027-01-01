@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Adaptif level varies much more: in the first twenty moves it draws among moves about as good as the best one, and moves from earlier games, old ones included, become rarer.
+
 ## 2.0.1
 
 - The Adaptif level no longer gives away level games: every move it advises is checked once more with a deeper search, and one that costs too much is replaced.

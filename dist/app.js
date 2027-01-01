@@ -53,7 +53,10 @@ const invoke = window.__TAURI__?.core?.invoke;
 // from elsewhere, and the judged turns that survive a restart.
 const freshRecord = (loaded = 0, id = null) => ({ id: id ?? `g${Date.now().toString(36)}`, date: new Date().toISOString(), loaded, turns: [] });
 let record = freshRecord();
-const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, experience, lineMemory: new LineMemory(browserStorage) });
+const lineMemory = new LineMemory(browserStorage);
+// Reading old games takes a moment, so it waits until the board is up.
+setTimeout(() => lineMemory.seed(experience.games), 1500).unref?.();
+const coach = new LiveCoach(engine, () => { renderBoard(); renderHint(); }, { judge, experience, lineMemory });
 const levels = {0:['Santai',1],5:['Menengah',2],12:['Menantang',3],20:['Maksimal',4],adaptive:['Adaptif',5],sacrifice:['Sacrifice',6],heaven:['Heaven',7]};
 const pieceNames = {p:'pion',n:'kuda',b:'gajah',r:'benteng',q:'menteri',k:'raja'};
 function history() { return game.history({verbose:true}); }

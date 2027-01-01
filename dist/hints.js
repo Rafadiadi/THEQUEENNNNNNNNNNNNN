@@ -12,7 +12,7 @@ import { gameCorpus, moveEvidence } from './game-corpus.js';
 import { SacrificeJudge } from './sacrifice.js';
 import { AccuracyPace, PACE, adaptiveFloor, adaptiveTarget, easeOff, findWin, isSafe, keepsWin, lookDeeper, looseness, rivalAccuracy, winIn } from './pace.js';
 import { Experience } from './experience.js';
-import { LineMemory, rareCorpus } from './line-memory.js';
+import { FRESH_PLIES, LineMemory, freshMove, rareCorpus } from './line-memory.js';
 
 function evidenceNote(corpus, uci) {
   const { games, played } = moveEvidence(corpus, uci);
@@ -57,6 +57,13 @@ export class LiveCoach {
   clear() {
     this.requestId++;
     this.state = { status: 'idle' };
+  }
+
+  // Notes the line on the board once and says how often a move followed it.
+  usedLines(moves) {
+    const played = moves.slice(0, -1).join(' ');
+    if (played && moves.length <= 40 && this.remembered !== played) { this.remembered = played; this.lineMemory.remember(played); }
+    return uci => this.lineMemory.played.get([...moves, uci].join(' ')) || 0;
   }
 
   resetTracker() {
@@ -124,9 +131,7 @@ export class LiveCoach {
           if (requestId !== this.requestId) return;
           const { sound, refuted } = await this.judge.review(fen, practical, { initialFen, moves, engine });
           if (requestId !== this.requestId) return;
-          const played = moves.slice(0, -1).join(' ');
-          if (played && moves.length <= 40 && this.remembered !== played) { this.remembered = played; this.lineMemory.remember(played); }
-          const used = uci => this.lineMemory.played.get([...moves, uci].join(' ')) || 0;
+          const used = this.usedLines(moves);
           // Behind, the choice narrows to moves about as good as the best one.
           const variety = { rng: this.rng, used, ...(practical.cp > -90 ? { budget: 90, spread: 2 } : { budget: 25, spread: 1 }) };
           const options = { ...practical, candidates: practical.candidates?.filter(candidate => candidate.move === practical.bestmove || !refuted.has(candidate.move)) };
@@ -164,12 +169,15 @@ export class LiveCoach {
           });
         }
         if (adaptive) {
+          const used = this.usedLines(moves);
+          const fresh = !win && moves.length < FRESH_PLIES ? freshMove(practical, selected.uci, used, this.rng) : null;
+          if (fresh) selected = { uci: fresh.move, cp: fresh.cp, mate: null, depth: fresh.depth, loss: 0, mistakeType: 'none', reason: 'Variasi: hampir sama kuat dengan langkah terbaik, supaya partai tidak berulang.' };
           const rival = rivalAccuracy(this.pace, moves);
           this.pace.record(moves, result, paceBase);
           const target = adaptiveTarget(paceBase, rival, { cp: practical.cp, ply: moves.length }) + focus.shift;
           if (rival.count >= 3) adapted = { rival: Math.round(rival.mean), mood: target > paceBase + 1 ? 'up' : target < paceBase - 1 ? 'down' : 'even' };
           const natural = selected, loose = looseness(rival), keep = Math.round(300 - 180 * loose);
-          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, keep: win ? keep : undefined, target, weakest: focus.weakest, floor: focus.floor - 37 + adaptiveFloor(moves.length), gentle: true, taste: slipTaste(style, historicalMoves) }) || selected;
+          if (!win?.mate) selected = easeOff(fen, practical, this.pace.average(moves, paceBase), { rng: this.rng, used, keep: win ? keep : undefined, target, weakest: focus.weakest, floor: focus.floor - 37 + adaptiveFloor(moves.length), gentle: true, taste: slipTaste(style, historicalMoves) }) || selected;
           if (win && !await keepsWin(engine, fen, selected.uci, win.mate ? win : { ...win, keep }, { initialFen, moves })) {
             selected = { ...win, loss: 0, mistakeType: 'none', reason: win.mate ? `Posisi menang: skakmat paksa dalam ${win.mate} langkah.` : 'Posisi menang: langkah terkuat untuk menjaga kemenangan.' };
           }

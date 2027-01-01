@@ -226,6 +226,30 @@ await lineCoach.update(quietFen, context);
 assert.equal(lineCoach.lineMemory.played.get('e2e4 e7e5 g1f3'), 1, 'asking twice for one position counts once');
 console.log('PASS: Sacrifice advice varies between games and avoids lines already used.');
 
+// Adaptive remembers its lines too.
+const { freshMove } = await import('../dist/line-memory.js');
+const spread = used => {
+  const random = createRng(11), counts = {};
+  for (let i = 0; i < 400; i++) { const move = freshMove(wide, 'a2a3', used, random)?.move ?? 'a2a3'; counts[move] = (counts[move] || 0) + 1; }
+  return counts;
+};
+const open = spread(() => 0);
+assert.equal(Object.keys(open).length, 5, 'every move about as good appears');
+assert.equal(open.a1b1, undefined, 'a clearly worse one never does');
+assert.ok(spread(move => (move === 'a2a3' ? 2 : 0)).a2a3 < open.a2a3 * 0.5, 'a move used before becomes rarer');
+const { LineMemory } = await import('../dist/line-memory.js');
+const past = new LineMemory();
+past.seed([{ pgn: '1. e4 c5 2. Nf3 d6 *', color: 'w' }, { pgn: '1. e4 e5 *', color: 'w' }, { pgn: '1. e4 c5 *', color: 'b' }, { pgn: 'rusak (', color: 'w' }]);
+assert.deepEqual([...past.played], [['e2e4', 2], ['e2e4 c7c5 g1f3', 1], ['e2e4 c7c5', 1]], 'old games count for the colour that was played');
+past.seed([{ pgn: '1. e4 *', color: 'w' }]);
+assert.equal(past.played.get('e2e4'), 2, 'only once');
+assert.equal(freshMove({ ...wide, mate: 3 }, 'a2a3', () => 0), null, 'a mate is not varied');
+const adaptiveLines = new LiveCoach({ search: async () => wide }, () => {}, { corpus: { lookup: async () => data([]) } });
+await adaptiveLines.update(quietFen, { ...context, skill: 'adaptive' });
+assert.equal(adaptiveLines.state.status, 'ready', adaptiveLines.state.message);
+assert.equal(adaptiveLines.lineMemory.played.get('e2e4 e7e5 g1f3'), 1);
+console.log('PASS: Adaptive avoids repeating lines from earlier games.');
+
 // 8. A won position stays won. Move 46 of a real game: Rf8 mates in four, g3 only draws.
 const wonFen = 'B6k/4Q1b1/6p1/1b2p2p/4N2P/3pn3/1P3RPK/4q3 w - - 4 46';
 const wonWide = { bestmove: 'e4f6', cp: 263, mate: null, depth: 9, candidates: [line('e4f6', 263), line('g2g3', 20), line('a8d5', 230)] };
