@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
 
 - The Adaptif level varies much more: in the first twenty moves it draws among moves about as good as the best one, and moves from earlier games, old ones included, become rarer.
+- Adaptif is less strong again and stays closer to the opponent: a slip that costs too much gives way to a milder one instead of the best move. Level games are still not given away.
 
 ## 2.0.1
 

@@ -186,8 +186,14 @@ export class LiveCoach {
           if (deep && !win) {
             const context = { initialFen, moves, care: focus.care, loose };
             if (!await isSafe(engine, fen, selected.uci, deep, context)) {
-              selected = natural.uci !== selected.uci && await isSafe(engine, fen, natural.uci, deep, context) ? natural
-                : { uci: deep.bestmove, cp: deep.cp, mate: deep.mate, depth: deep.depth, loss: 0, mistakeType: 'none', reason: 'Langkah terkuat: pilihan yang lebih longgar terlalu merugikan di sini.' };
+              const refused = selected.uci, top = Math.max(...(practical.candidates || []).map(candidate => candidate.cp));
+              const milder = (practical.candidates || []).filter(candidate => candidate.mate == null && candidate.move !== refused && candidate.move !== deep.bestmove && top - candidate.cp >= 25 && top - candidate.cp < (selected.loss || 0))
+                .sort((a, b) => a.cp - b.cp).slice(0, 2);
+              let other = null;
+              for (const candidate of milder) if (!other && await isSafe(engine, fen, candidate.move, deep, context)) other = { uci: candidate.move, cp: candidate.cp, mate: null, depth: candidate.depth, loss: top - candidate.cp, mistakeType: 'miss', reason: `Sengaja tidak sempurna (rugi ${((top - candidate.cp) / 100).toFixed(1).replace('.', ',')} pion).` };
+              if (requestId !== this.requestId) return;
+              selected = other || (natural.uci !== refused && await isSafe(engine, fen, natural.uci, deep, context) ? natural
+                : { uci: deep.bestmove, cp: deep.cp, mate: deep.mate, depth: deep.depth, loss: 0, mistakeType: 'none', reason: 'Langkah terkuat: pilihan yang lebih longgar terlalu merugikan di sini.' });
             }
           }
           if (requestId !== this.requestId) return;

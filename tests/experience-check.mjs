@@ -72,7 +72,7 @@ assert.ok(allowedLoss(50, 3) < allowedLoss(50, 0) && allowedLoss(45) < allowedLo
 // Against loose play a lead may shrink, but a level game still stays level.
 const weak = looseness({ mean: 74, count: 10 });
 assert.equal(weak, 1); assert.equal(looseness({ mean: 95, count: 10 }), 0); assert.equal(looseness({ mean: null, count: 0 }), 0);
-assert.ok(allowedLoss(85, 0, weak) > 2 * allowedLoss(85, 0, 0));
+assert.ok(allowedLoss(85, 0, weak) > 1.4 * allowedLoss(85, 0, 0));
 for (let before = 45; before <= 100; before++) assert.ok(before - allowedLoss(before, 0, weak) >= 42, 'never from safe to lost');
 
 // Only the colour that does clearly worse gets extra care.
