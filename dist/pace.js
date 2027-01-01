@@ -107,8 +107,8 @@ export const findWin = async (engine, fen, context) => winIn(await lookDeeper(en
 // slightly worse to the wide search can lose a piece.
 const chances = result => winPercent(score(result));
 export function allowedLoss(before, care = 0, loose = 0) {
-  const ahead = before >= 70, room = before - (ahead ? 54 - 4 * loose : 42);
-  return Math.max(2.5, Math.min((ahead ? 18 : 10) + (ahead ? 10 : 2) * loose, room)) / (1 + care / 3 * (1 - loose / 2));
+  const ahead = before >= 70, room = before - (ahead ? 54 - 4 * loose : 44.5);
+  return Math.max(2, Math.min((ahead ? 18 : 9) + (ahead ? 10 : 2) * loose, room)) / (1 + care / 3 * (1 - loose / 2));
 }
 export async function isSafe(engine, fen, uci, deep, { initialFen, moves = [], care = 0, loose = 0 } = {}) {
   if (uci === deep.bestmove) return true;
