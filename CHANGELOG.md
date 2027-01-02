@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.6
+
+- Fixed a critical startup loop where restoring a saved game with prior analysis re-ran the boot effect and repeatedly spawned WebAssembly engine workers, freezing the machine.
+- Deferred WASM engine startup until after the Auth screen and terminated engine workers cleanly on unmount.
+- Added automatic cleanup of leftover `Crescendo-*-updater-*` folders in Windows `%TEMP%` on app startup so updates leave zero leftover installer junk.
+
 ## 2.0.5
 
 - Connected live Supabase Auth (email/password signup & login) and cloud game history sync (`profiles` + `games` with Row Level Security) on `crescendo-chess` (Singapore `ap-southeast-1`).

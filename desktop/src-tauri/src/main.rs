@@ -28,6 +28,8 @@ fn main() {
                 })
                 .build()?;
             let handle = app.handle().clone();
+            // Clean up leftover installer folders in %TEMP% from previous updates.
+            cleanup_temp_updaters();
             // Offline or without a published version there is simply no update.
             tauri::async_runtime::spawn(async move {
                 if auto_update(&handle) { if let Err(error) = update(&handle).await {
@@ -38,6 +40,19 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("Crescendo gagal dibuka");
+}
+
+// Removes leftover `Crescendo-*-updater-*` folders in %TEMP% from earlier updates.
+fn cleanup_temp_updaters() {
+    if let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let text = name.to_string_lossy();
+            if text.starts_with("Crescendo-") && text.contains("-updater-") {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
+    }
 }
 
 // The choice lives outside the page, because the check runs before it loads.

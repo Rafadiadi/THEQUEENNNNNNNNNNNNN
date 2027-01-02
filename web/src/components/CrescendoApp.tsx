@@ -189,7 +189,7 @@ export function CrescendoApp() {
   const [modal, setModal] = useState<'settings' | 'new' | 'import' | 'history' | 'help' | 'about' | 'end' | null>(null);
   const [musicOpen, setMusicOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [updateStatus, setUpdateStatus] = useState('Versi 2.0.5 terpasang.');
+  const [updateStatus, setUpdateStatus] = useState('Versi 2.0.6 terpasang.');
   const [tickRender, setTickRender] = useState(0);
 
   // Refs mirroring latest React state for async callbacks
@@ -201,6 +201,12 @@ export function CrescendoApp() {
     view, playMode, human, orientation, botSkill, hintSkill, hintStyle,
     hintsEnabled, favorBottom, busy, ended, analyzing, position, engineReady, session, flaggedWinner,
   };
+  const analysisRef = useRef<AnalysisReport | null>(analysis);
+  analysisRef.current = analysis;
+  const finishAutomaticRef = useRef<(flagWinner?: Color | null) => void>(() => {});
+  const onSquareRef = useRef<(sq: Square) => void>(() => {});
+  const startDragRef = useRef<(sq: Square, el: HTMLElement, ev: { button?: number; clientX: number; clientY: number; pointerId?: number }) => void>(() => {});
+  const engineStartedRef = useRef(false);
 
   const forceRefresh = useCallback(() => setTickRender(n => n + 1), []);
   const enginesMap = coreRef.current?.ENGINES ?? FALLBACK_ENGINES;
@@ -224,7 +230,7 @@ export function CrescendoApp() {
   const controlsTurn = () => stateRef.current.playMode === 'manual' || gameRef.current.turn() === stateRef.current.human;
   const learnerColor = (): Color => (stateRef.current.playMode === 'manual' ? stateRef.current.orientation : stateRef.current.human);
 
-  const persistSession = useCallback((nextEnded = stateRef.current.ended, nextAnalysis: AnalysisReport | null = analysis, nextFlaggedWinner = stateRef.current.flaggedWinner) => {
+  const persistSession = useCallback((nextEnded = stateRef.current.ended, nextAnalysis: AnalysisReport | null = analysisRef.current, nextFlaggedWinner = stateRef.current.flaggedWinner) => {
     try {
       const payload: SavedSession = {
         record: recordRef.current,
@@ -240,7 +246,7 @@ export function CrescendoApp() {
       };
       window.localStorage.setItem('pion-session-v1', JSON.stringify(payload));
     } catch {}
-  }, [analysis]);
+  }, []);
 
   const archiveAndSyncGame = useCallback((finalAnalysis: AnalysisReport | null = null, overrideResult?: string) => {
     const core = coreRef.current;
@@ -621,7 +627,10 @@ export function CrescendoApp() {
     });
   }, [canInteractBoard, tryPlayMove]);
 
-  // Boot auth + sound + clock + core modules once on mount
+  finishAutomaticRef.current = finishAutomatic;
+  onSquareRef.current = onSquare;
+
+  // Boot auth + sound + clock + core modules STRICTLY ONCE on mount (empty deps).
   useEffect(() => {
     soundRef.current = new SoundEngine(() => ({
       sound: settingsRef.current?.sound ?? true,
@@ -642,7 +651,7 @@ export function CrescendoApp() {
       onFlag: loser => {
         const winner: Color = loser === 'w' ? 'b' : 'w';
         setNotice(`Waktu ${colorName(loser).toLowerCase()} habis. ${colorName(winner)} menang.`);
-        finishAutomatic(winner);
+        finishAutomaticRef.current(winner);
       },
     });
 
@@ -720,7 +729,6 @@ export function CrescendoApp() {
       } catch {}
 
       setCoreReady(true);
-      startEngineInit(savedEngine);
     }).catch(err => {
       console.error(err);
       setEngineStatus('Gagal memuat modul inti catur.');
@@ -730,8 +738,21 @@ export function CrescendoApp() {
       active = false;
       clockRef.current?.stopTimer();
       board3dRef.current?.dispose();
+      // Terminate any spawned WASM engine workers cleanly on unmount
+      const eng = engineRef.current as unknown as { worker?: { terminate(): void }; use?: (n: EngineId) => void } | null;
+      if (eng) {
+        eng.use?.('reckless');
+        eng.worker?.terminate?.();
+      }
     };
-  }, [finishAutomatic, startEngineInit]);
+  }, []);
+
+  // Start the WASM engine lazily ONLY once the user has entered the app (past Auth).
+  useEffect(() => {
+    if (!coreReady || !session || engineStartedRef.current || !engineRef.current) return;
+    engineStartedRef.current = true;
+    startEngineInit(engineRef.current.name);
+  }, [coreReady, session, startEngineInit]);
 
   // Keyboard arrow navigation in Play view
   useEffect(() => {
@@ -832,14 +853,19 @@ export function CrescendoApp() {
     };
   }, [canInteractBoard]);
 
+  const playBotRef = useRef(playBot);
+  playBotRef.current = playBot;
+
   // Trigger bot / hint whenever entering Play view or engine becomes ready
   useEffect(() => {
     if (view === 'play' && engineReady && !ended && !analyzing) {
-      playBot();
+      playBotRef.current();
     }
-  }, [view, engineReady, ended, analyzing, playBot]);
+  }, [view, engineReady, ended, analyzing]);
 
-  // Manage Three.js 3D board lifecycle cleanly when in Play view
+  startDragRef.current = startDrag;
+
+  // Manage Three.js 3D board lifecycle cleanly when in Play view (never recreate on callbacks)
   useEffect(() => {
     if (view !== 'play' || !coreReady || boardView !== '3d' || !boardSurfaceRef.current) {
       if (board3dRef.current) {
@@ -854,20 +880,25 @@ export function CrescendoApp() {
       const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
       const b3d = core.createBoard3d(boardSurfaceRef.current, {
         reducedMotion: reduced,
-        onPick: (sq: string) => onSquare(sq as Square),
+        onPick: (sq: string) => onSquareRef.current(sq as Square),
         onPress: (sq: string, canvas: HTMLElement, ev: PointerEvent) => {
-          if (sq) startDrag(sq as Square, canvas, ev);
+          if (sq) startDragRef.current(sq as Square, canvas, ev);
           return Boolean(dragRef.current);
         },
       });
-      b3d.nameplate(engineLabel);
+      b3d.nameplate(enginesMap[engineRef.current?.name ?? 'reckless']?.label ?? 'Reckless');
       board3dRef.current = b3d;
       forceRefresh();
     } catch {
       setBoardView('2d');
       setNotice('Papan 3D tidak didukung di perangkat ini. Papan 2D dipakai.');
     }
-  }, [view, coreReady, boardView, engineLabel, onSquare, startDrag, forceRefresh]);
+  }, [view, coreReady, boardView, forceRefresh]);
+
+  const legalMoves = useMemo(
+    () => (selected ? gameRef.current.moves({ square: selected, verbose: true }) : []),
+    [selected, tickRender],
+  );
 
   // Derived view board & current hint
   const moves = getHistory();
@@ -880,8 +911,6 @@ export function CrescendoApp() {
     && coachState.style === hintStyle && coachState.orientation === orientation
     && coachState.favorBottom === favorBottom
   ) ? coachState : null;
-
-  const legalMoves = selected ? gameRef.current.moves({ square: selected, verbose: true }) : [];
 
   // Keep 3D board synced with latest board state
   useEffect(() => {
@@ -1818,7 +1847,7 @@ export function CrescendoApp() {
           engineLocked={busy || analyzing}
           boardView={boardView}
           settings={settingsRef.current}
-          versionLabel="Versi 2.0.5"
+          versionLabel="Versi 2.0.6"
           updateStatus={updateStatus}
           hasTauri={Boolean(getTauriInvoke())}
           onSelectEngine={chooseEngine}
