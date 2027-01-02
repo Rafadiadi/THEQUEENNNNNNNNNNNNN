@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+public/core
+public/pieces
+public/fonts
+public/obsidian.svg
+public/icon.svg
+next-env.d.ts

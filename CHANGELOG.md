@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4
+
+- Rebuilt the Crescendo UI in Next.js 15 + React 19 + strict TypeScript on top of the Rust Tauri desktop shell.
+- Added an Auth welcome screen (Supabase email/password registration & login plus offline Guest mode) and a full Homepage Lobby with mode selection, recent games, and resume bar.
+- Added full Chess Clock time controls: untimed, standard Bullet/Blitz/Rapid/Classical presets, and Custom minutes + increment seconds.
+- Replaced move beeps with realistic procedural wooden chessboard acoustics (move, capture, castle, check, promotion) and a deep sub-bass hall-reverb "BRILLIANT!" celebration.
+- Added an integrated YouTube & local audio Mini Music Player that stays active across Beranda, Papan, and Analisis without opening an external browser.
+
 ## 2.0.3
 
 - Choosing Leela (Lc0) directly now pairs Reckless in the background so Leela's natural positional intuition gets Reckless-level tactical verification and win-guarding.
