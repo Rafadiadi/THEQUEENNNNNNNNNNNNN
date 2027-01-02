@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.5
+
+- Connected live Supabase Auth (email/password signup & login) and cloud game history sync (`profiles` + `games` with Row Level Security) on `crescendo-chess` (Singapore `ap-southeast-1`).
+- Saved games now record the player's bottom board color in PGN metadata.
+
 ## 2.0.4
 
 - Rebuilt the Crescendo UI in Next.js 15 + React 19 + strict TypeScript on top of the Rust Tauri desktop shell.

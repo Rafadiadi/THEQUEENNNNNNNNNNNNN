@@ -1,6 +1,6 @@
 {
   "name": "crescendo-chess",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "description": "Chess trainer with five engines, for the browser and Windows",
   "license": "GPL-3.0-or-later",

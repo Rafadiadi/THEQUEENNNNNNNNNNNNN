@@ -189,7 +189,7 @@ export function CrescendoApp() {
   const [modal, setModal] = useState<'settings' | 'new' | 'import' | 'history' | 'help' | 'about' | 'end' | null>(null);
   const [musicOpen, setMusicOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [updateStatus, setUpdateStatus] = useState('Versi 2.0.4 terpasang.');
+  const [updateStatus, setUpdateStatus] = useState('Versi 2.0.5 terpasang.');
   const [tickRender, setTickRender] = useState(0);
 
   // Refs mirroring latest React state for async callbacks
@@ -260,7 +260,7 @@ export function CrescendoApp() {
       ...names,
       date: new Date(recordRef.current.date),
       analysis: finalAnalysis,
-      setup: `Waktu ${clockRef.current?.control.label || 'Tanpa waktu'}, engine ${engineLabel}`,
+      setup: `Waktu ${clockRef.current?.control.label || 'Tanpa waktu'}, engine ${engineLabel}, bawah ${colorName(stateRef.current.orientation)}`,
     });
 
     const invoke = getTauriInvoke();
@@ -1818,7 +1818,7 @@ export function CrescendoApp() {
           engineLocked={busy || analyzing}
           boardView={boardView}
           settings={settingsRef.current}
-          versionLabel="Versi 2.0.4"
+          versionLabel="Versi 2.0.5"
           updateStatus={updateStatus}
           hasTauri={Boolean(getTauriInvoke())}
           onSelectEngine={chooseEngine}
