@@ -1,7 +1,7 @@
 import { Chess } from './vendor/chess.js';
 import { whiteScore } from './analysis.js';
 import { chooseCounterattack } from './counterplay.js';
-import { chooseNakamura, detectPhase } from './nakamura.js';
+import { chooseNakamura, detectPhase, nakamuraHistory } from './nakamura.js';
 import { chooseTal, talHistory } from './tal.js';
 import { MistakeTracker, chooseHumanMove, chooseWorstMove, getLevelProfile, parseSkill } from './humanize.js';
 import { isWeakenedSide, weakSideSearch } from './side-policy.js';
@@ -102,11 +102,25 @@ export class LiveCoach {
       const searchOpts = sabotage
         ? { ...weakSideSearch(profile), initialFen, moves: [...moves] }
         : { ...(adaptive ? { skill: 20, time: 900, depth: 16, multiPV: 40 } : { skill: engineSkill, time: profile.time, depth: profile.depth, multiPV }), initialFen, moves: [...moves] };
-      const [searched, corpus, historicalMoves] = await Promise.all([
+      const [searched, corpus, rawHistoricalMoves] = await Promise.all([
         heaven ? this.engine.council(fen, { initialFen, moves }) : engine.search(fen, searchOpts),
-        skill === 'sacrifice' && !sabotage ? rareCorpus(this.corpus, fen) : skill === 'adaptive' && !sabotage && style !== 'petrosian' ? this.corpus.lookup(fen) : null,
-        sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : [],
+        skill === 'sacrifice' && !sabotage
+          ? rareCorpus(this.corpus, fen)
+          : !sabotage && ((skill === 'adaptive' && style !== 'petrosian') || (style === 'nakamura' && effectiveSkill !== 20))
+            ? this.corpus.lookup(fen)
+            : null,
+        sabotage ? [] : style === 'petrosian' && effectiveSkill !== 20 ? petrosianHistory(board) : style === 'tal' || skill === 'sacrifice' ? talHistory(fen) : style === 'nakamura' && effectiveSkill !== 20 ? nakamuraHistory(fen) : [],
       ]);
+      // Merge sharded 73k-game Nakamura corpus counts into historicalMoves so
+      // both chooseNakamura and Adaptive slipTaste see the full archive.
+      let historicalMoves = rawHistoricalMoves;
+      if (style === 'nakamura' && effectiveSkill !== 20 && corpus?.status === 'ready' && corpus.totals?.[0] > 0) {
+        const merged = new Map(rawHistoricalMoves);
+        for (const row of corpus.entries) {
+          if (row[1] > 0) merged.set(row[0], Math.max(merged.get(row[0]) || 0, row[1]));
+        }
+        historicalMoves = [...merged.entries()].sort((a, b) => b[1] - a[1]);
+      }
       if (requestId !== this.requestId) return;
       // Heaven and the weakened side ignore experience: one is never wrong on
       // purpose, the other always is.
@@ -157,7 +171,7 @@ export class LiveCoach {
               preferredMove: talPick, preferAggressive: true,
             });
         } else if (style === 'nakamura') {
-          selected = chooseNakamura(fen, practical, { ...profileOptions, corpus });
+          selected = chooseNakamura(fen, practical, { ...profileOptions, corpus, history: historicalMoves });
         } else if (style === 'petrosian') {
           selected = choosePetrosian(fen, practical, { ...profileOptions, history: historicalMoves });
         } else {

@@ -1,11 +1,21 @@
 import { Chess } from './vendor/chess.js';
 import { openingMotif } from './nakamura-openings.js';
 import { sampleStyleCandidate } from './humanize.js';
+import { TASTE } from './nakamura-taste.js';
 
 const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const names = { p: 'pion', n: 'kuda', b: 'gajah', r: 'benteng', q: 'menteri', k: 'raja' };
 const budgets = { 0: 200, 5: 100, 12: 50, 20: 0 };
 const penalties = { 0: 75, 5: 40, 12: 22, 20: 14 };
+
+let gamesPromise;
+
+// Moves Hikaru Nakamura really played in this exact position across his archive.
+export async function nakamuraHistory(fen) {
+  gamesPromise ??= import('./data/nakamura-games.js').then(module => module.default).catch(() => ({}));
+  const entry = (await gamesPromise)[fen.split(' ').slice(0, 4).join(' ')];
+  return entry ? entry.split(' ').map(item => { const [move, count] = item.split(':'); return [move, Number(count) || 1]; }) : [];
+}
 
 const pieces = board => board.board().flat().filter(Boolean);
 const uciMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
@@ -76,17 +86,51 @@ export function isPassedPawn(board, square, color) {
 const WHITE_NAKAMURA_OPENING = new Set(['e2e4', 'c2c4', 'g1f3', 'f1b5', 'g2g3', 'f1g2', 'e1g1', 'd2d3', 'b1c3']);
 const BLACK_NAKAMURA_OPENING = new Set(['c7c5', 'g7g6', 'g8f6', 'f8g7', 'e7e5', 'd7d6', 'b8c6', 'e8g8', 'c7c6']);
 
+const fileOf = square => square.charCodeAt(0) - 97, rankOf = square => Number(square[1]) - 1;
+const distance = (a, b) => Math.max(Math.abs(fileOf(a) - fileOf(b)), Math.abs(rankOf(a) - rankOf(b)));
+
+// Move features fitted against real Hikaru Nakamura games by scripts/learn-nakamura.mjs.
+export function nakamuraFeatures(board, move) {
+  const own = move.color, army = pieces(board);
+  const king = army.find(piece => piece.type === 'k' && piece.color !== own)?.square;
+  const officers = army.filter(piece => !['p', 'k'].includes(piece.type)).length;
+  const phase = officers <= 6 ? 'end' : 'mid';
+  const forward = (rankOf(move.to) - rankOf(move.from)) * (own === 'w' ? 1 : -1);
+  const features = { [`${phase}-${move.piece}`]: 1, forward: Math.sign(forward) };
+  if (king) {
+    features.closer = Math.sign(distance(move.from, king) - distance(move.to, king));
+    if (move.piece !== 'p' && move.piece !== 'k') features.near = Math.max(0, 4 - distance(move.to, king));
+    if (move.piece === 'p' && Math.abs(fileOf(move.to) - fileOf(king)) <= 2) features.storm = 1;
+  }
+  if (move.piece === 'p') {
+    if (forward === 2) features.leap = 1;
+    if ('de'.includes(move.to[0])) features.center = 1;
+    if ('abgh'.includes(move.to[0])) features.flank = 1;
+  }
+  if (move.captured) {
+    features.capture = 1;
+    if (values[move.captured] === values[move.piece]) features.trade = 1;
+    if (move.piece === 'q' && move.captured === 'q') features.queens = 1;
+  }
+  if (move.san.includes('+')) features.check = 1;
+  if (board.isAttacked(move.to, own === 'w' ? 'b' : 'w')) features.offered = 1;
+  if (move.san.startsWith('O-O')) features[move.san.startsWith('O-O-O') ? 'long' : 'short'] = 1;
+  return features;
+}
+
 /**
  * Selects moves inspired by Hikaru Nakamura across all phases:
- * - Opening: flexible/anti-theory systems (KID/Modern, Sicilian, English/KIA/Ruy Lopez)
- * - Middlegame: pragmatic calculation, tension, active coordination, and "swindle" resilience when behind
+ * - Opening: real Nakamura archive + flexible/anti-theory systems (KID/Modern, Sicilian, English/KIA/Ruy Lopez)
+ * - Middlegame: learned Nakamura move taste, pragmatic calculation, tension, Leela intuition, and "swindle" resilience when behind
  * - Endgame: active rooks/kings, pawn advancement, and drawing resourcefulness when defending
  */
-export function chooseNakamura(fen, result, { skill = 20, ply = 0, corpus = null, rng } = {}) {
+export function chooseNakamura(fen, result, { skill = 20, ply = 0, corpus = null, history = [], learned = true, rng } = {}) {
   const before = new Chess(fen);
   const color = before.turn();
   const enemy = color === 'w' ? 'b' : 'w';
   const phase = detectPhase(before, ply);
+  const bookMap = new Map(history);
+  const bookTotal = history.reduce((sum, [, count]) => sum + count, 0);
   const oldThreats = new Set(threats(before, color).map(piece => piece.square));
   const oldPressure = kingPressure(before, color);
   const oldActivity = centerActivity(before, color);
@@ -227,13 +271,29 @@ export function chooseNakamura(fen, result, { skill = 20, ply = 0, corpus = null
     }
 
     candidate.loss = Math.max(0, best.cp - candidate.cp);
-    candidate.preference = styleScore - candidate.loss / (penalties[skill] ?? 14);
+    const bookCount = bookMap.get(uci) || 0;
+    const bookBonus = skill !== 20 && bookCount > 0 ? 2.4 + (bookCount / Math.max(1, bookTotal)) * 4.2 : 0;
+    const tasteBonus = learned && skill !== 20
+      ? Object.entries(nakamuraFeatures(board, move)).reduce((sum, [name, amount]) => sum + amount * (TASTE[name] || 0), 0) * 1.1
+      : 0;
+    // When Leela proposes ideas scored by Reckless, prefer her more intuitive
+    // top moves among safe Nakamura candidates so play feels more human.
+    const leelaBonus = skill !== 20 && Number.isInteger(candidate.leelaRank)
+      ? 1.8 / (1 + candidate.leelaRank * 0.55)
+      : 0;
+    const lean = learned && Object.keys(TASTE).length ? 0.55 : 1;
+    candidate.preference = bookBonus + tasteBonus + leelaBonus + styleScore * lean - candidate.loss / (penalties[skill] ?? 14);
+    if (skill !== 20 && bookCount > 0 && !move.san.includes('#')) {
+      reason = `Langkah asli Hikaru Nakamura di posisi ini (dimainkan ${bookCount.toLocaleString('id-ID')}× di arsip partainya).`;
+    } else if (skill !== 20 && Number.isInteger(candidate.leelaRank) && candidate.leelaRank <= 2 && !move.san.includes('#')) {
+      reason += ' Sesuai intuisi posisional Leela yang sudah diverifikasi taktiknya.';
+    }
     if (skill !== 20 && corpus?.status === 'ready') {
       const count = corpus.entries.find(row => row[0] === uci)?.[1] || 0;
       const total = corpus.totals[0];
-      if (count && total > 0) {
+      if (count && total > 0 && !bookCount) {
         candidate.preference += 2 * Math.sqrt(count / total) * total / (total + 4);
-        reason += ' Langkah ini pernah dimainkan Nakamura pada posisi yang sama.';
+        reason += ' Langkah ini juga sering dimainkan di data partai master.';
       }
     }
     candidate.reason = reason;
@@ -248,6 +308,7 @@ export function chooseNakamura(fen, result, { skill = 20, ply = 0, corpus = null
     depth: selected.depth,
     reason: selected.reason,
     loss: selected.loss,
+    preference: selected.preference,
     phase,
   };
 }

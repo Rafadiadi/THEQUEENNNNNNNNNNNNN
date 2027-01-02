@@ -22,6 +22,13 @@ MIKHAIL TAL GAMES (tal-games.js, ../tal-taste.js)
 Source: PGN Mentor player archive, https://www.pgnmentor.com/players/Tal.zip
 Games: 2431; own moves: 86860; positions: 70823. Built by scripts/learn-tal.mjs.
 
+HIKARU NAKAMURA GAMES (nakamura-games.js, ../nakamura-taste.js)
+Sources: PGN Mentor player archive (https://www.pgnmentor.com/players/Nakamura.zip)
+and Chess.com official Hikaru monthly archives (157 months, 2014-01 to 2027-01).
+Games: 80744; own moves parsed: 3536491; packed: 1458379 moves across 565093 positions
+(100% of OTB games + all ply < 16 and repeated positions; deep singletons covered by game-corpus).
+Taste fitted on 4296 Stockfish-evaluated positions by scripts/learn-nakamura.mjs.
+
 RARE BUT SUCCESSFUL MOVES (rare-moves.js)
 Source: lichess.org open database, standard rated games 2014-07 to 2014-10, CC0.
 Games read: 4172407; used: 4071778; repeated positions examined (first 20 moves

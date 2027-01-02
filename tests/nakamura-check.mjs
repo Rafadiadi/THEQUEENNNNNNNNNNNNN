@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { Chess } from '../dist/vendor/chess.js';
 import { Engine } from '../dist/engine.js';
 import { LiveCoach } from '../dist/hints.js';
-import { chooseNakamura, detectPhase } from '../dist/nakamura.js';
+import { chooseNakamura, detectPhase, nakamuraHistory } from '../dist/nakamura.js';
 
 // 1. Opening phase: Black favors dynamic KID / fianchetto setups over passive moves within budget.
 const openingFen = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1';
@@ -70,7 +70,24 @@ const coach = new LiveCoach({
 await coach.update(endgameFen, { style: 'nakamura', skill: 20, moves: Array(68).fill('a1a2') });
 assert.equal(coach.state.move.san, 'Ra3', 'Maksimal keeps the engine\'s final move over style');
 assert.equal(coach.state.mistakeType, 'none');
-console.log('PASS: Nakamura style covers opening, middlegame swindle, endgame activity, and LiveCoach integration.');
+
+// 4b. Real Nakamura archive (80k+ games) + Leela intuition (`leelaRank`) bonus.
+const startHist = await nakamuraHistory(new Chess().fen());
+assert.ok(startHist.length >= 3, 'Nakamura archive has real opening frequencies');
+const afterD4Hist = await nakamuraHistory(openingFen);
+assert.ok(afterD4Hist.some(([uci]) => uci === 'g8f6'), 'Nakamura archive includes 1...Nf6 against 1.d4');
+const leelaGuided = chooseNakamura(middlegameLikeFen, {
+  bestmove: 'c1e3',
+  cp: 20,
+  depth: 14,
+  candidates: [
+    { move: 'c1e3', cp: 20, mate: null, depth: 14 },
+    { move: 'c1g5', cp: 15, mate: null, depth: 14, leelaRank: 0 },
+  ],
+}, { skill: 12, ply: 18 });
+assert.equal(leelaGuided.uci, 'c1g5', 'Leela intuition lifts natural Nakamura moves inside budget');
+assert.match(leelaGuided.reason, /intuisi posisional Leela/);
+console.log('PASS: Nakamura style covers opening, full archive, Leela intuition, middlegame swindle, endgame activity, and LiveCoach integration.');
 
 // 5. Real Reckless WASM check in Nakamura style.
 let child;

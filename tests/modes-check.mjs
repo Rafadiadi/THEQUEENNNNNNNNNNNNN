@@ -284,7 +284,16 @@ assert.equal(auto.crew.get('lc0').guard(), auto.lead);
 const { withIdeas } = await import('../dist/auto-engine.js');
 const moveOf = (move, cp) => ({ move, cp, mate: null });
 const leela = withIdeas({ search: async () => ({ bestmove: 'a2a3', candidates: [moveOf('a2a3', 90), moveOf('g1f3', 10)] }) }, { name: 'reckless', search: async () => ({ bestmove: 'e2e4', cp: 30, candidates: [moveOf('e2e4', 30), moveOf('g1f3', 20), moveOf('d2d4', 15), moveOf('a2a3', -80)] }) });
-assert.deepEqual((await leela.search(opening, { multiPV: 40 })).candidates.map(({ move, cp }) => [move, cp]), [['e2e4', 30], ['g1f3', 20], ['a2a3', -80]], 'her ideas carry the lead scores');
+const leelaRes = await leela.search(opening, { multiPV: 40 });
+assert.deepEqual(leelaRes.candidates.map(({ move, cp }) => [move, cp]), [['e2e4', 30], ['g1f3', 20], ['a2a3', -80]], 'her ideas carry the lead scores');
+assert.equal(leelaRes.candidates.find(c => c.move === 'a2a3').leelaRank, 0, 'withIdeas keeps Leela intuition rank');
+assert.equal(leelaRes.candidates.find(c => c.move === 'g1f3').leelaRank, 1);
+const lc0Hybrid = new PlayEngine('lc0'); await lc0Hybrid.init(); await flush();
+assert.equal(lc0Hybrid.paired?.name, 'reckless', 'direct lc0 pairs Reckless in the background');
+assert.equal(lc0Hybrid.scale, 'reckless');
+assert.equal(lc0Hybrid.guard(), lc0Hybrid.paired);
+lc0Hybrid.use('obsidian');
+assert.equal(lc0Hybrid.paired, null, 'leaving lc0 cleans up paired lead engine');
 auto.use('obsidian'); assert.equal(auto.turn({ fen: opening }), auto);
 // Heaven: everyone proposes, the calculating engines judge, Leela's numbers never count.
 const { holdCouncil } = await import('../dist/council.js');

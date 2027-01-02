@@ -31,7 +31,8 @@ export function pickEngine(names, { fen, rival = { mean: null, count: 0 }, last 
 }
 
 // Leela proposes moves the others would not think of, but on a processor she
-// misjudges tactics. In the crew her ideas are scored by the lead engine.
+// misjudges tactics. Paired with the lead engine, her ideas keep their rank
+// (`leelaRank`) while the lead provides accurate tactical evaluations.
 export function withIdeas(leela, lead) {
   const think = leela.search.bind(leela);
   leela.scale = lead.name;
@@ -40,24 +41,34 @@ export function withIdeas(leela, lead) {
     if (!(options.multiPV >= 5)) return lead.search(fen, options);
     const [ideas, scored] = await Promise.all([think(fen, options).catch(() => null), lead.search(fen, options)]);
     if (!ideas?.candidates.length) return scored;
-    const kept = new Set([scored.bestmove, ...ideas.candidates.slice(0, 12).map(candidate => candidate.move)]);
-    return { ...scored, candidates: scored.candidates.filter(candidate => kept.has(candidate.move)) };
+    const ranks = new Map(ideas.candidates.slice(0, 12).map((candidate, index) => [candidate.move, index]));
+    const filtered = scored.candidates
+      .filter(candidate => candidate.move === scored.bestmove || ranks.has(candidate.move))
+      .map(candidate => (ranks.has(candidate.move) ? { ...candidate, leelaRank: ranks.get(candidate.move) } : candidate));
+    return { ...scored, candidates: filtered.length ? filtered : scored.candidates };
   };
   return leela;
 }
 
 // The engine the app talks to: the chosen one, or with `auto` a whole crew.
+// Selecting `lc0` directly also pairs Reckless in the background so Leela's
+// human-like ideas get Reckless-level tactical verification and win-guarding.
 export class PlayEngine extends Engine {
-  constructor(name) { super(name); this.crew = null; this.turns = new Map(); this.plan = new Map(); this.onCrew = () => {}; }
+  constructor(name) { super(name); this.crew = null; this.paired = null; this.scale = undefined; this.turns = new Map(); this.plan = new Map(); this.onCrew = () => {}; }
   use(name) {
     for (const member of this.crew?.values() ?? []) member.worker?.terminate();
-    this.crew = null; this.forget();
+    this.paired?.worker?.terminate();
+    this.crew = null; this.paired = null; this.scale = undefined; this.forget();
     super.use(name);
   }
   forget() { this.turns.clear(); this.plan.clear(); }
-  get lead() { return this.crew?.get(LEAD); }
+  get lead() { return this.crew?.get(LEAD) ?? this.paired; }
   async init(onProgress) {
-    if (this.name !== 'auto') return super.init(onProgress);
+    if (this.name !== 'auto') {
+      await super.init(onProgress);
+      if (this.name === 'lc0') this.pairLead();
+      return;
+    }
     this.worker?.terminate(); this.worker = null;
     const crew = this.crew = new Map(), lead = new Engine(LEAD);
     crew.set(LEAD, lead);
@@ -65,6 +76,13 @@ export class PlayEngine extends Engine {
     if (this.crew !== crew) return lead.worker.terminate();
     this.ready = true;
     this.gather(crew, lead);
+  }
+  async pairLead() {
+    const lead = new Engine(LEAD);
+    try { await lead.init(); } catch { lead.worker?.terminate(); return; }
+    if (this.name !== 'lc0' || this.crew) return lead.worker?.terminate();
+    this.paired = lead;
+    this.scale = lead.name;
   }
   // One at a time, so the game stays smooth. A failed one is simply left out.
   async gather(crew, lead) {
@@ -79,7 +97,20 @@ export class PlayEngine extends Engine {
     }
   }
   guard() { return this.lead ?? super.guard(); }
-  search(fen, options) { return this.crew ? this.lead.search(fen, options) : super.search(fen, options); }
+  async search(fen, options = {}) {
+    if (this.crew) return this.lead.search(fen, options);
+    if (this.name === 'lc0' && this.paired) {
+      if (!(options.multiPV >= 5)) return this.paired.search(fen, options);
+      const [ideas, scored] = await Promise.all([super.search(fen, options).catch(() => null), this.paired.search(fen, options)]);
+      if (!ideas?.candidates.length) return scored;
+      const ranks = new Map(ideas.candidates.slice(0, 12).map((candidate, index) => [candidate.move, index]));
+      const filtered = scored.candidates
+        .filter(candidate => candidate.move === scored.bestmove || ranks.has(candidate.move))
+        .map(candidate => (ranks.has(candidate.move) ? { ...candidate, leelaRank: ranks.get(candidate.move) } : candidate));
+      return { ...scored, candidates: filtered.length ? filtered : scored.candidates };
+    }
+    return super.search(fen, options);
+  }
   // Heaven: everyone who is ready thinks together.
   council(fen, context) { return holdCouncil(this.crew ? [...this.crew.values()] : [this], fen, { ...context, plan: this.plan }); }
   // The same position keeps its engine, so advice does not change on a redraw.
