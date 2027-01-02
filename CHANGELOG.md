@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3
+
+- Choosing Leela (Lc0) directly now pairs Reckless in the background so Leela's natural positional intuition gets Reckless-level tactical verification and win-guarding.
+- Trained Nakamura style taste weights on 4,296 Stockfish-evaluated positions across 80,744 Hikaru Nakamura games (PGN Mentor OTB + 157 months of official Chess.com Hikaru archives).
+- Bundled 1,458,379 Nakamura moves across 565,093 positions and wired the full sharded game corpus into all non-Maksimal Nakamura levels and Adaptive slip taste.
+
 ## 2.0.2
 
 - The Adaptif level varies much more: in the first twenty moves it draws among moves about as good as the best one, and moves from earlier games, old ones included, become rarer.

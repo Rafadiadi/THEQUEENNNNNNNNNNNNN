@@ -1,6 +1,6 @@
 [package]
 name = "crescendo"
-version = "2.0.2"
+version = "2.0.3"
 description = "Crescendo chess trainer"
 edition = "2021"
 license = "GPL-3.0-or-later"
